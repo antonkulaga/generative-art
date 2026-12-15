@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Astra takes over sprint leadership when Claude is unavailable. The two confirm handback in the sprint topic.
+
 - The map's parts land: the manifest reader (all records read, only ready ones with a verified file processed),
   the frozen DINOv3 and SigLIP2 cache, the graph with its three link methods and fixed-seed projection, the
   contact sheets, and the static viewer with provenance and a scrubber over labelled crossfades. Run so far on an

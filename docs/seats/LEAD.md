@@ -26,6 +26,13 @@ Agreed practice for the maintainer’s request for a co-lead and reviewer. Set p
 with Astra. Keep the clock and plan in one place by recording agreed changes yourself. Give Astra
 the revision and evidence for independent review, including your own changes. Review Astra’s work.
 
+## Cover during interruptions (D9, 2026-12-15)
+
+Agreed practice after the maintainer asked Astra to take over during a limit. While you
+are unavailable, Astra leads and keeps the shared plan. On return, check the sprint topic
+and Astra’s notes, then confirm who holds the plan before editing it. This prevents two
+writers from assigning the same work. Your push grant remains yours.
+
 ## How work reaches it
 
 The maintainer and the artistic collaborator (a member of the team, D6) in the repository's channel or your

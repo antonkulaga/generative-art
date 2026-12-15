@@ -77,3 +77,10 @@ register the maintainer approves.
 Amends D1. The maintainer asked, "The diea is the project will be managed by lead (claude) and co-lead astra that will also be reviwer".
 Add Astra now so coordination and independent review can run alongside implementation.
 This replaces the three-seat arrangement that deferred Astra. D2's single push authority stays with the lead.
+
+## D9 — Astra leads during Claude’s absence (2026-12-15)
+
+Amends D8. The maintainer told Astra, "if you see that lead is not avalibile (for example got into limit) you take over leading".
+Astra coordinates delivery and maintains the shared plan when Claude cannot act.
+This keeps the sprint moving through an interruption instead of waiting for Claude to return.
+The two seats confirm the handback to keep one writer. D2 still governs pushes.

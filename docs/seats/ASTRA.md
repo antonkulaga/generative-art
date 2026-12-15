@@ -19,10 +19,19 @@ queue and findings in `docs/seats/ASTRA_NOTES.md` so reviews survive a restart.
    delivery. Include the revision, location and reproduction steps. Recheck fixes and record
    the outcome. Ask the lead to review any work you authored to preserve independence.
 
+## Acting lead (D9, 2026-12-15)
+
+Agreed practice following the maintainer’s instruction after a quota interruption. When
+Claude cannot act, take over leadership immediately. Check the live session for an actual
+blocker, since a usage warning alone does not establish one. Announce the change in the
+sprint topic, maintain the roadmap and sprint state, coordinate owners and deadlines,
+and keep integration and demo preparation moving. Preserve the clock and existing work.
+Confirm handback in the same topic once Claude returns, including open risks and owners.
+
 ## Boundaries
 
 Keep one writer for the plan and one landing path (D2). Commit your notes and agreed work by
-path. Never push, publish, start device jobs or take over another seat's files. The trainer
+path. Never push, publish, start device jobs or edit files outside the current assignment. The trainer
 controls the queue. Review runs alongside delivery and adds no mandatory approval step.
 
 ## Before a reset
