@@ -233,3 +233,22 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   The portable pack needs a final six-page inspection, paths checked outside
   the checkout, actual accounting including failures and a final report with
   pictures before 21:51 UTC. Retain the working sources and evidence.
+
+## Portable preflight, 2026-12-15T19:26Z
+
+- The one-minute screening edit is Three encounters in outputs/astra-review/reel.
+  New score, six labelled excerpts at 24 fps. Inspected selected decoded frames,
+  duration and audio levels of both encodes. The standing results post now has
+  this edit plus the nine project films. All ten resolve to video attachments.
+- Pitches and limitations for all three projects are with the revised texts.
+  Staging code in outputs/astra-review/package.py found a stale link and absolute
+  directory metadata in the map. The exported copy resolves the directories to
+  the included files. No changes to the Exhibition source or the lead's worktree.
+- outputs/review/art-preview.zip contains 563 files plus SHA256SUMS. Tested a new
+  extraction outside the checkout, checked all digests, both interactive sites,
+  22 images and nine gallery films. This is the editable preview without PDFs.
+- At 20:51 UTC render the revised texts in outputs/review/revisions to proposal.pdf
+  in each folder, check all six pages and write outputs/review/INSPECTION.md with
+  the actual accounting. Run uv run --no-sync python outputs/astra-review/package.py
+  --final to check, archive and retest after extraction. Do not send the full archive
+  publicly. Finish by 21:51 UTC, report privately in sprint and keep the handback open.

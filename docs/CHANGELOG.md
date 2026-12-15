@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- A one-minute screening edit brings the five studies together with an original score. The portable preview includes
+  the revised pitches, limits and proposal text. A fresh extraction played both interactive sites with relative paths.
+
 - The private review now includes a still, a source comparison, a six-frame storyboard, a short film and credits
   for each of the five ideas. The map walkthrough uses 73 images and shows a generated passage forward and
   a computed warp backward. The Second Arch joins the winter and tower walks in a loop with two programmed
