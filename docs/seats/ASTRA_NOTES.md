@@ -146,3 +146,23 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   the originals, the pause where dove and branches coexist, legibility of the
   small evidence labels and the return to source credits. Send findings with
   frames in the idea topic. My reading is provisional.
+
+## Sphere study and refreshed map, 2026-12-15T18:23Z
+
+- At c7941cb all 30 axis tests passed. Average ranks agree with my check. Reported
+  that written ranges using “to” still parse as the first year. Rechecked the
+  73-image run, 472 graph edges, all 294 files and both directions in Chromium.
+  Reproduced the encoder agreement numbers. Date prediction still fails, with
+  89.57 years mean absolute error against 78.21 for the median.
+- Sent A sphere of images to the idea topic with two stills. Concept visualization,
+  a scripted flight into a 3D sphere, ending in the seed 43 model output. In
+  outputs/astra-review/orbit, layout.py reads the refreshed real graph and fits
+  the sphere to neighbour ranks, study.html draws it and capture.py movie records
+  18 seconds. Decoded 432 frames and inspected twelve. No live viewer change.
+- Independently checked via verify.py with the original vectors. The 50/50 blend
+  puts the menorah seventh from the dove, linear 3D third and the fitted sphere
+  tenth. Directed top-five neighbours retained across 73 images are 165 of 365
+  for linear 3D and 232 for the sphere. The gold path is a provisional team
+  selection. Projection changes proximity, no historical relationship inferred.
+- Asked the lead to review for the demo by 18:50 UTC. The updated pick-list
+  includes both previous cuts. Recheck the shared pack when rebuilt.
