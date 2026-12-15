@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         for p in shots:
             print(p)
         if args.mp4:
-            print(assemble_mp4(args.out / f"{args.label}_scrub", args.out / f"{args.label}_scrub.mp4"))
+            print(assemble_mp4(args.out / f"{args.label}-scrub", args.out / f"{args.label}-scrub.mp4"))
     elif args.cmd == "fixture":
         from generative_art.navigation.viewer.fixture import make_fixture
 

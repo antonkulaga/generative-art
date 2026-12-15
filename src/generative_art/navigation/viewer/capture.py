@@ -35,7 +35,7 @@ def capture(site: Path, out: Path, label: str, width: int = 1440, height: int = 
         page.wait_for_timeout(1000)
 
         def shot(name: str) -> None:
-            path = out / f"{label}_{name}.png"
+            path = out / f"{label}-{name}.png"
             page.screenshot(path=str(path))
             shots.append(path)
 
@@ -54,7 +54,7 @@ def capture(site: Path, out: Path, label: str, width: int = 1440, height: int = 
             page.evaluate(f"window.VIEWER.setT({t})")
             page.wait_for_timeout(250)
             shot(name)
-        frames = out / f"{label}_scrub"
+        frames = out / f"{label}-scrub"
         frames.mkdir(exist_ok=True)
         page.evaluate(f"window.VIEWER.openPlayer('{a}', '{b}', window.VIEWER.state.edge)")
         for k in range(scrub_frames + 1):

@@ -180,6 +180,7 @@
     Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle("sel", k === id); });
     var near = id ? neighbours(id).map(function (x) { return x.other; }) : [];
     Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle("near", near.indexOf(k) >= 0); });
+    $("panel").scrollTop = 0;
     renderPanel(); renderCrumbs(); draw();
   }
   function credit(n) { return show(n.required_credit) || "credit unknown"; }
