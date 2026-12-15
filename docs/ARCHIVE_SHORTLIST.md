@@ -1,7 +1,7 @@
 # Archive shortlist
 
 The records chosen from `data/MANIFEST.jsonl` for the prototype and the three proposals, each looked at as an image
-and not only read as metadata. The manifest holds 87 records: 73 ready to process and
+and not only read as metadata. The manifest holds 97 records: 83 ready to process and
 14 reference-only. No media is in this repository; the links below lead to each source.
 
 Looked at on 2026-12-15 by the presenter seat and three child agents. The readings of form and the pairings are the
@@ -285,6 +285,8 @@ Two passages between worlds to try once single walks exist: Piranesi's prison to
 stairs from inside, then the arched tower from outside); the Hereford map to the October page (a world drawn as
 words, then a landscape under a calendar of words). Yume cannot be steered to a second work, so a passage between
 worlds is the last frame of one walk joined to the first frame of the next by the keyframe model, labelled as such.
+
+Ten more works built as walkable space were added at 18:27 UTC after the maintainer judged the first picks too flat ("not a reach pano you can walk inside"): Canaletto's Piazza San Marco, Grand Canal and Thames views, Bellotto's Pirna and Vaprio d'Adda, Cole's The Oxbow, Bierstadt's Lander's Peak, Saenredam's Sint-Pieterskerk, Piranesi's Campo Vaccino and the Urbino Ideal City; the first walk into Bruegel's Hunters in the Snow confirmed that deep painted space opens and a flat page does not.
 
 The earlier picks stay as engineering tests: `nisv-23f7dfca-t0081`, an empty 1949 exhibition room, and
 `open-apollinaire-paysage`, the typeset calligram that the proposal "Inside the Image" is about.

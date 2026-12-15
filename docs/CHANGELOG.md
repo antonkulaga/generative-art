@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Ten walkable public-domain paintings and prints join the manifest (97 records, 83 ready) as world-model
+  starting images, after the first page-based picks stayed flat.
 - The final scheduler check covers 41 project jobs plus five probes, all ended. The run ledger includes the Babel
   and Piranesi walks. In the latter the white margins disappear as the camera approaches the stairs. The cross on
   the Hrabanus page vanishes in the small study, while both strokes remain in the larger interactive sequence.
