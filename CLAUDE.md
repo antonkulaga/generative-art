@@ -138,6 +138,17 @@ point lists it here, with what it does, in the same commit. Every entry point is
   contact sheet of evenly spaced frames, first and last included; the label opens with one of the four evidence labels.
 - `uv run python -m generative_art.transitions compare --baseline DIR --generated DIR --out sheet.png`: the baseline
   above a generated clip at the same positions, each row labelled.
+- `experiments/keyframe_transitions/ltx_pair.sbatch` (runs `ltx_pair.py`): one LTX-Video 2B 0.9.8 distilled passage
+  from image A at the first frame to image B at the last, padded never cropped; frames, `clip.mp4`, `run.json`. Needs
+  `GENART_ROOT` (the working folder with the model's environment) and `GENART_CUDA`. On an 11 GB card: `--dtype bf16
+  --vae-dtype bf16 --text-encoder-device cpu --offload model`, at most 320x512 by 49 frames (the decoder in fp16 is
+  broken: 4 dB after one pass).
+- `experiments/vae_passes/vae_passes.sbatch` (runs `vae_passes.py`): one image encoded and decoded by the LTX video
+  autoencoder N times in a row, chosen passes saved with per-pass PSNR in `run.json`.
+- `experiments/yume_exploration/yume_single.sbatch` (runs `yume_single.py`): one Yume-5B exploration clip from one
+  image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. Needs 16 GB or more.
+- `experiments/embedding_comparison/extract.sbatch`: `generative_art.embeddings.extract` on one card, from the
+  checkout named by `GENART_CODE`, writing under `GENART_ROOT`.
 - `uv run python -m generative_art.archive.engineering_set`: downloads two public-domain-labelled newsreels and
   writes an engineering test set of frames with its own manifest under `cache/engineering/`.
 - `uv run python -m generative_art.embeddings.extract --manifest M --encoder configs/encoders/X.toml --device cpu|cuda`:

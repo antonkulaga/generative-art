@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Generated passages run on an 11 GB card: LTX-Video 2B 0.9.8 distilled from a first and a last image, with the
+  decoder in bf16 (its fp16 decode is broken, measured). Also the repeated-autoencoder probe for What the Model
+  Forgets, the Yume world-model job (it needs a 16 GB card), the embedding job, and `experiments/GPU_JOBS.jsonl`.
 - The viewer: every thumbnail can be clicked in every layout (positions nudged apart for display only, links
   untouched); an edge carries passages of three kinds, crossfade, computed and generated, switchable on one pair,
   and `navigation.build attach` adds one, carried over a rebuild (the correspondence warp is attached to the
