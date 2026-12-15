@@ -111,7 +111,7 @@ reason gets argued away at 2 a.m.
 docs/                 all tracked markdown except this file and README.md
 docs/seats/           each seat's job description (priming) and notes
 configs/              encoder and transition settings, one file per configuration that ran
-src/generative_art/   archive (manifests), embeddings, navigation (graph, map, viewer), transitions
+src/generative_art/   archive (manifests), embeddings, navigation (graph, map, viewer), transitions, correspondence
 experiments/          job scripts, RUNS.jsonl (one record per attempt, failures too), GPU_JOBS.jsonl
 data/MANIFEST.jsonl   the image manifest: ids, sources, rights and permission status; no media
 data/media/           ignored: archival originals and frames, never committed
@@ -138,6 +138,23 @@ point lists it here, with what it does, in the same commit. Every entry point is
   contact sheet of evenly spaced frames, first and last included; the label opens with one of the four evidence labels.
 - `uv run python -m generative_art.transitions compare --baseline DIR --generated DIR --out sheet.png`: the baseline
   above a generated clip at the same positions, each row labelled.
+- `uv run python -m generative_art.archive.engineering_set`: downloads two public-domain-labelled newsreels and
+  writes an engineering test set of frames with its own manifest under `cache/engineering/`.
+- `uv run python -m generative_art.embeddings.extract --manifest M --encoder configs/encoders/X.toml --device cpu|cuda`:
+  frozen embeddings of the manifest's ready records into `cache/embeddings/`, keyed by image hash, model revision and
+  preprocessing; nothing cached is recomputed. Reference-only records are never processed.
+- `uv run python -m generative_art.navigation.build --manifest M --out cache/navigation/graph.json [--curator-edges F] [--k 3]`:
+  the graph the viewer reads: nearest neighbours per encoder and for the mixture, a fixed-seed display projection,
+  curator links kept apart. Refuses while an encoder's vectors are missing.
+- `uv run python -m generative_art.navigation.viewer build --graph G --out DIR`, `... serve --dir DIR --port N`,
+  `... capture --dir DIR --out DIR2`: the static map and transition player, served on the local interface, and its
+  screenshots and scrub frames. The build refuses an output that overlaps its sources and a generated passage
+  without its frames.
+- `uv run python -m generative_art.correspondence.run --a A --b B --out DIR --frames 49`: a passage warped along
+  matched patches of the frozen visual encoder, labelled as not generated; frames, a clip, the match picture, a
+  contact sheet against the crossfade and `run.json`.
+- `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
+- `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 
 **Run the commands yourself** rather than telling the person to run them, except where a command
 needs an interactive terminal: then hand over the exact line.

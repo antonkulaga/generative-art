@@ -4,6 +4,14 @@ Newest first.
 
 ## Unreleased
 
+- The map's parts land: the manifest reader (all records read, only ready ones with a verified file processed),
+  the frozen DINOv3 and SigLIP2 cache, the graph with its three link methods and fixed-seed projection, the
+  contact sheets, and the static viewer with provenance and a scrubber over labelled crossfades. Run so far on an
+  engineering set of 16 newsreel frames; the 63 ready records wait on the DINOv3 extraction job. The viewer's build
+  refuses what an independent review showed could delete sources. 85 tests pass, 5 that need model weights skip.
+- A probe of a third kind of passage (RM9): a warp along DINOv3 patch matches. On one real pair of text pages
+  lettering matches lettering and the lines travel, with tearing and smearing in every middle frame; between unrelated
+  frames the matches are few and it is close to a crossfade. The lead's reading of one contact sheet, a child's of the rest.
 - The manifest grows to 77 records (63 ready to process, 14 PO.EX works reference-only until the authors permit
   use), and `docs/ARCHIVE_SHORTLIST.md` names the 19 shortlisted records, the three transition pairs and the work
   for the world model, each with what was seen, a rationale and an uncertainty.

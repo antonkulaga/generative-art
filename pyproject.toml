@@ -34,3 +34,4 @@ packages = ["src/generative_art"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: loads real model weights; skipped unless RUN_SLOW=1"]
