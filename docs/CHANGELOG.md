@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The demo and review pack: `configs/demo.toml` lists the ideas and the pieces picked for each, every piece with one of
+  the four evidence labels; `python -m generative_art.demo build` writes `outputs/demo/index.html` with the viewer site
+  beside it. A first pick of 21 pieces over the five ideas, each looked at; the final cut is an edit of that file.
 - RM11 done, without training: I-JEPA ViT-H/14 is a third encoder (aspect kept, no crop); the three encoders agree
   well above chance on the 63 works (mutual 5-neighbour overlap 0.43 to 0.54, chance 0.08; linear CKA 0.78 to 0.88),
   much of it likely frames of one film being neighbours. Text-prompt axes in SigLIP 2's space work for "letters

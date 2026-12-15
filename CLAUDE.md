@@ -111,7 +111,7 @@ reason gets argued away at 2 a.m.
 docs/                 all tracked markdown except this file and README.md
 docs/seats/           each seat's job description (priming) and notes
 configs/              encoder and transition settings, one file per configuration that ran
-src/generative_art/   archive (manifests), embeddings, navigation (graph, map, viewer), transitions, correspondence
+src/generative_art/   archive (manifests), embeddings, navigation (graph, map, viewer), transitions, correspondence, axes, demo
 experiments/          job scripts, RUNS.jsonl (one record per attempt, failures too), GPU_JOBS.jsonl
 data/MANIFEST.jsonl   the image manifest: ids, sources, rights and permission status; no media
 data/media/           ignored: archival originals and frames, never committed
@@ -172,6 +172,10 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `uv run python -m generative_art.axes.run --manifest M --out outputs/axes/axes.json`: agreement between the encoders
   (mutual neighbours, linear CKA), axes defined by pairs of text prompts in SigLIP 2's shared space with a strip per
   axis, and a date regression tested with whole films held out; written to `axes.json`.
+- `uv run python -m generative_art.demo build --config configs/demo.toml --out outputs/demo`, `... capture --out DIR`: the demo
+  and review pack from one pick-list of ideas and labelled pieces; refuses with every problem listed (a missing path, an
+  unknown evidence label, an empty idea, an output overlapping a source); copies the pieces and the viewer site, writes
+  `index.html` and `README.txt`; capture takes full-page and per-section screenshots.
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
 - `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 
