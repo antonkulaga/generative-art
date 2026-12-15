@@ -181,7 +181,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
   unknown evidence label, an empty idea, an output overlapping a source); copies the pieces and the viewer site, writes
   `index.html` and `README.txt`; capture takes full-page and per-section screenshots. The original pick-list format
   accepts one interactive site. With `version = 2` each site has its own `link_text` and gets its own directory in
-  the order listed (`site/`, `site-2/`, and so on).
+  the order listed (`site/`, `site-2/`, and so on). The private selection expects the prepared Elsewhere site and
+  recording under `outputs/astra-review/compass/`. Its nine source credits draw on the main manifest and the
+  private walkable shortlist. Playback of the walk requires WebGL 2.
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
 - `uv run python -m generative_art.demo copies --runs "$GENART_VAE_RUNS" --out outputs/review/copies` builds
   the offline What the Model Forgets study before the main demo. Use a fresh output directory.
@@ -264,3 +266,5 @@ machine and this project that reading the code does not reveal.
   cherry-pick best stuff for the demo" (DECISIONS D5).
 - This machine's cluster rules (devices, partitions, proxy, caches) are in the person's global instructions and the
   organisation's rigger's inventory, never in this repository: it is public, and names no host.
+- 2026-12-15, the maintainer on recovering a limited session, "Organizations can be switched" and
+  "What metters is credits, not organization". Check all usage windows before switching (DECISIONS D14).

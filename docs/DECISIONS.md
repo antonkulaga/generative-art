@@ -120,3 +120,16 @@ The maintainer also wrote, "do not forget to simulate viewers both jury and norm
 Record the changes separately from feedback by real viewers. As the maintainer put it, "Maybe we should explicitly say that we actually did it in code with opensourced models and not just asked chat gpt to make a video".
 Show what the team programmed, which model weights ran locally and what remains a proposal. Each licence stands
 on its own. A single undifferentiated AI label would hide how a shot was made.
+
+## D13 — Give the visitor control over the passage between paintings (2026-12-15)
+
+The maintainer asked for a walk where "everything morphed into the piece associated with direction you are moving and we had controls to show the user that she xan move freely?"
+A fixed loop made the viewer follow the same route every time. The visitor can now change direction partway
+through a transition. The browser study uses an arrangement of nine cropped paintings. The recorded model walks
+remain a separate test of what the model invents.
+
+## D14 — Choose a working account by available capacity (2026-12-15)
+
+The maintainer clarified, "Organizations can be switched" and "What metters is credits, not organization".
+Check the five-hour, weekly and model-specific limits together. Matching the active organisation alone
+can select an exhausted model allowance. Verify availability in the affected session after switching.

@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- Inside the Image now opens with Elsewhere, a steerable browser study of nine paintings, and an 18-second
+  recording. It replaces the fixed three-painting loop in the private selection. The generated films still have
+  fixed paths. The working walk, recording and credits stay outside git under D4.
+- The private review drafts include three two-page PDFs, their editable sources, statements of AI use, one-minute
+  pitches, limitations and a comparison. The Inside the Image draft shows the actual browser passage separately
+  from the proposed room and generated viewpoints. All six pages were inspected.
+
 - A one-minute screening edit brings the five studies together with an original score. The portable preview includes
   the revised pitches, limits and proposal text. A fresh extraction played both interactive sites with relative paths.
 

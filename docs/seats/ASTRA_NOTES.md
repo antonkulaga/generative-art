@@ -252,3 +252,15 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   the actual accounting. Run uv run --no-sync python outputs/astra-review/package.py
   --final to check, archive and retest after extraction. Do not send the full archive
   publicly. Finish by 21:51 UTC, report privately in sprint and keep the handback open.
+
+- Urgent owner request during packaging. Done when the viewer steers between
+  paintings on keyboard, touch and pointer from an extracted copy and the owner
+  has the clip and usable walk in the idea topic. Use the cleared crops in the
+  browser. Keep the separately generated walks labelled. Check account handback
+  with the lead and retain one plan writer until acknowledged.
+- The walk and 18-second recording reached the idea topic. Chromium opened the
+  extracted ZIP, played audio and exercised keyboard, pointer, emulated touch
+  and reset. The recording uses a scripted sequence of positions in that viewer.
+  Replaced the fixed three-painting loop in the selection and refreshed results.
+  All six clean PDF pages inspected. Lead confirmed on its original session by
+  the seat card but remains usage limited, as do trainer and presenter.
