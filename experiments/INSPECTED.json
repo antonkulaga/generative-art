@@ -1,0 +1,18 @@
+{
+  "ltx-pair1-colombe-menorah": "looked at (trainer's reading): a real passage; lines thicken and blur by u=0.17, the dove's head holds while the fountain's arcs regroup into the menorah's branches by u=0.67; the menorah's Hebrew lettering comes out as dashes",
+  "ltx-pair1-colombe-menorah-s43": "looked at (trainer's reading): the best clip; the fountain's arcs fold into a stem and foot under the dove's head, both works on the page as one figure at the middle, then the letters thin into the menorah's dashes",
+  "ltx-pair2-luther-portrait": "looked at: a hard cut near u=0.6; nothing between the two images",
+  "ltx-pair2-luther-portrait-str08": "looked at: invented pseudo-letters written across the micrographic portrait (frames 8-24), then a black frame, then the newsreel; no passage",
+  "ltx-pair3-head-snail": "looked at: the head lasts one frame, then white, then the snail fades in; a cut through white",
+  "ltx-pair3-head-snail-str08": "looked at: the same as at strength 1.0: head for one frame, white, snail drawn in",
+  "ltx-smoke_2080_fp16_r3": "looked at: green noise with a faint ring; cause found later: the decoder in fp16 is broken",
+  "ltx-smoke_2080_bf16-vae16": "looked at: the same green noise; the decoder was still in fp16",
+  "ltx-smoke_2080_320x512x49": "looked at: own test images; rings give way to the red letter spiral within about 7 frames, then the spiral holds; clean frames",
+  "ltx-smoke_2080_384x640x33": "sheet made, not looked at frame by frame; a size check",
+  "ltx-smoke_2080_256x448x49": "not looked at; a size check",
+  "vae-colombe_512x768": "looked at: words readable at passes 1-2, letter-shaped marks by 5, dots and combs by 10-30; the layout (dove, fountain, eye) kept throughout",
+  "vae-hrabanus_512x768": "looked at: the letter grid becomes a dot grid by 5, the cross loses its arm by 10 and is gone by 30, the figure a smudge, the parchment flat yellow",
+  "vae-check_fp16": "numbers only: 4.0 dB PSNR after one pass, the decoder in fp16 destroys the image",
+  "vae-check_bf16": "numbers only: 24.6 dB after one pass, as fp32",
+  "vae-check_fp32": "numbers only: 24.6 dB after one pass"
+}
