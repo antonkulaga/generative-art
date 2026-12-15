@@ -146,6 +146,8 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `uv run python -m generative_art.navigation.build --manifest M --out cache/navigation/graph.json [--curator-edges F] [--k 3]`:
   the graph the viewer reads: nearest neighbours per encoder and for the mixture, a fixed-seed display projection,
   curator links kept apart. Refuses while an encoder's vectors are missing.
+- `uv run python -m generative_art.navigation.build attach --graph G --a ID --b ID --kind computed|generated --frames-dir DIR --label TEXT [--model M --run-id R]`:
+  adds a prepared passage to a pair's links; a rebuild of the graph carries attached passages over.
 - `uv run python -m generative_art.navigation.viewer build --graph G --out DIR`, `... serve --dir DIR --port N`,
   `... capture --dir DIR --out DIR2`: the static map and transition player, served on the local interface, and its
   screenshots and scrub frames. The build refuses an output that overlaps its sources and a generated passage

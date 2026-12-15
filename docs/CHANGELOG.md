@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- The viewer: every thumbnail can be clicked in every layout (positions nudged apart for display only, links
+  untouched); an edge carries passages of three kinds, crossfade, computed and generated, switchable on one pair,
+  and `navigation.build attach` adds one, carried over a rebuild (the correspondence warp is attached to the
+  calligram and menorah pair); a balance slider between DINOv3 and SigLIP 2 recomputes each work's links in the
+  browser under a standardised mixture; the crossfade is a true blend, its midpoint the mean of its ends (an
+  independent review measured the old one darkening). 93 tests pass, 5 that need model weights skip.
+- Each idea has its own topic in the repository's channel, opened with its description (D10).
 - Astra takes over sprint leadership when Claude is unavailable. The two confirm handback in the sprint topic.
 
 - The map's parts land: the manifest reader (all records read, only ready ones with a verified file processed),

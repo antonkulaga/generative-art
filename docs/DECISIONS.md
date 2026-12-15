@@ -84,3 +84,16 @@ Amends D8. The maintainer told Astra, "if you see that lead is not avalibile (fo
 Astra coordinates delivery and maintains the shared plan when Claude cannot act.
 This keeps the sprint moving through an interruption instead of waiting for Claude to return.
 The two seats confirm the handback to keep one writer. D2 still governs pushes.
+
+## D10 — One chat topic per idea, opened with its description (2026-12-15)
+
+The maintainer, by direct message to the lead: "can you create a general topic and per topic per each idea starting
+from the description", and through the adoption's session: "I think you should maintain a topic each per each idea";
+"create a topic, each per project you are trying to make demo for starting from idea description". So each idea has
+a topic of its own in the repository's channel, opened by a post giving its description, what works, what is missing
+and a labelled picture: between the works, inside the image, what the model forgets, correspondence warp, encoder
+balance. Every result, screenshot and question about an idea goes to its topic, whichever seat made it; a new idea
+opens its own topic the same way; the `sprint` topic keeps coordination, the clock and landing, and `general chat`
+the maintainer's general questions. Rejected: results of every idea in one `results` topic, where an idea's history
+is hard to find.
+
