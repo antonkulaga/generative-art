@@ -97,3 +97,38 @@ def test_every_thumbnail_is_reachable_in_every_layout(browser, tmp_path: Path, v
                }).map(el => el.dataset.id)"""
         )
         assert hidden == [], f"{m}: covered at centre: {hidden}"
+
+
+def test_switching_passages_on_one_pair(browser, tmp_path: Path):
+    import json
+
+    from generative_art.navigation.graph import attach_passage
+
+    gp = make_fixture(tmp_path / "fx")
+    g = json.loads(gp.read_text())
+    e = next(e for e in g["edges"] if e["source"] == "model" and e["method"] == "dinov3")
+    fdir = tmp_path / "fx" / "media" / "frames_synthetic"
+    (fdir / "matches.png").write_bytes((fdir / "0000.png").read_bytes())  # not a frame
+    attach_passage(g, e["a"], e["b"], {"kind": "computed", "method": "warp", "frames_dir": "media/frames_synthetic",
+                                       "frames_glob": "0*.png", "run_id": "t", "label": "Test warp (not generated)"})
+    gp.write_text(json.dumps(g))
+    site = tmp_path / "site"
+    build_site(gp, site)
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto((site / "index.html").as_uri())
+    page.wait_for_function("window.VIEWER !== undefined")
+    i = page.evaluate(f"window.GRAPH.edges.findIndex(x => x.a === {e['a']!r} && x.b === {e['b']!r} && x.method === 'dinov3')")
+    page.evaluate(f"window.VIEWER.select({e['a']!r}, true); window.VIEWER.openPlayer({e['a']!r}, {e['b']!r}, {i})")
+    assert page.locator("#passages button").all_inner_texts() == ["Crossfade", "Computed: warp"]
+    assert len(page.evaluate(f"window.GRAPH.edges[{i}].transitions[1].frames")) == 24  # matches.png left out
+    page.locator("#passages button").nth(1).click()
+    page.evaluate("window.VIEWER.setT(0.5)")
+    assert page.locator("#caption").inner_text().lower().startswith("computed passage, not generated")
+    assert page.locator("#layerF").is_visible() and "not generated" in page.locator("#seam").inner_text().lower()
+    page.evaluate("window.VIEWER.setT(0)")
+    assert page.locator("#caption").inner_text().lower().startswith("archival source")
+    assert not page.locator("#layerF").is_visible()
+    page.locator("#passages button").nth(0).click()
+    page.evaluate("window.VIEWER.setT(0.5)")
+    assert page.locator("#caption").inner_text().lower().startswith("crossfade")
+    assert not page.locator("#layerF").is_visible()

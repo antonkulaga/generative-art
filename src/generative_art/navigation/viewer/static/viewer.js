@@ -142,7 +142,7 @@
       var a = px(state.pos[e.a]), b = px(state.pos[e.b]);
       var l = document.createElementNS(ns, "line");
       l.setAttribute("x1", a.x); l.setAttribute("y1", a.y); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y);
-      l.setAttribute("class", e.source + ((state.sel && (e.a === state.sel || e.b === state.sel)) ? " lit" : ""));
+      l.setAttribute("class", e.source + (prepared(e) ? " prepared" : "") + ((state.sel && (e.a === state.sel || e.b === state.sel)) ? " lit" : ""));
       l.dataset.edge = i;
       if (e.source === "model") {
         var s = typeof e.score === "number" && hi > lo ? (e.score - lo) / (hi - lo) : 0.5;
@@ -266,6 +266,11 @@
       var sw = document.createElement("i"); if (x.e.source === "curator") sw.className = "curator";
       s.appendChild(sw);
       s.appendChild(document.createTextNode(x.e.source === "curator" ? "chosen by the curator" : "proposed by the model (" + methodLabel(x.e.method) + ")"));
+      if (prepared(x.e)) {
+        var pp = document.createElement("span"); pp.className = "d-prep";
+        pp.textContent = " \u00b7 passage prepared (" + passagesOf(x.e).filter(function (t) { return t.kind !== "crossfade"; }).map(passageName).join(", ") + ")";
+        s.appendChild(pp);
+      }
       mid.appendChild(t); mid.appendChild(s);
       var sc = document.createElement("span"); sc.className = "d-score";
       sc.textContent = typeof x.e.score === "number" ? x.e.score.toFixed(3) : "";
@@ -288,41 +293,66 @@
   }
 
   // ---------- player ----------
-  function openPlayer(a, b, i) {
+  function prepared(e) { return passagesOf(e).some(function (t) { return t.kind === "computed" || t.kind === "generated"; }); }
+  function passagesOf(e) { return (e.transitions && e.transitions.length) ? e.transitions : [e.transition || { kind: "crossfade" }]; }
+  function passageName(tr) {
+    if (tr.kind === "computed") return "Computed" + (tr.method ? ": " + tr.method : "");
+    if (tr.kind === "generated") return "Generated" + (tr.model ? ": " + tr.model : "");
+    return "Crossfade";
+  }
+  function openPlayer(a, b, i, k) {
     var e = edges[i];
     state.from = a; state.to = b; state.edge = i; state.t = 0; stopPlay();
-    var A = byId[a], B = byId[b], tr = e.transition || {};
+    var A = byId[a], B = byId[b];
     $("layerA").src = A.src || ""; $("layerB").src = B.src || "";
     $("layerA").alt = show(A.title) || UNKNOWN; $("layerB").alt = show(B.title) || UNKNOWN;
-    state.frames = null; state.reversed = (e.a !== a);
-    var F = $("layerF"), V = $("layerV");
-    F.hidden = true; V.hidden = true;
-    if (tr.kind === "generated" && tr.frames && tr.frames.length) {
-      state.frames = tr.frames.slice();
-      if (state.reversed) state.frames.reverse();
-      state.frames.forEach(function (src) { var im = new Image(); im.src = src; }); // preload
-    } else if (tr.kind === "generated" && tr.clip_src) {
-      V.src = tr.clip_src;
-    }
+    state.reversed = (e.a !== a);
+    var host = $("passages"); host.textContent = "";
+    var P = passagesOf(e);
+    host.hidden = P.length < 2;
+    P.forEach(function (tr, j) {
+      var btn = document.createElement("button"); btn.type = "button"; btn.dataset.k = j;
+      btn.textContent = passageName(tr);
+      btn.addEventListener("click", function () { setPassage(j); });
+      host.appendChild(btn);
+    });
     $("endA").textContent = show(A.title) || UNKNOWN; $("endB").textContent = show(B.title) || UNKNOWN;
     $("player").hidden = false;
     $("slider").value = 0;
-    setT(0);
+    setPassage(k || 0, 0);
     $("slider").focus();
+  }
+  function setPassage(k, t) {
+    var P = passagesOf(edges[state.edge]);
+    state.pk = Math.max(0, Math.min(P.length - 1, k));
+    var tr = P[state.pk];
+    state.frames = null;
+    var V = $("layerV");
+    $("layerF").hidden = true; V.hidden = true; V.removeAttribute("src");
+    if (tr.frames && tr.frames.length) {
+      state.frames = tr.frames.slice();
+      if (state.reversed) state.frames.reverse();
+      state.frames.forEach(function (src) { var im = new Image(); im.src = src; }); // preload
+    } else if (tr.clip_src) {
+      V.src = tr.clip_src;
+    }
+    Array.prototype.forEach.call($("passages").children, function (b) { b.setAttribute("aria-pressed", +b.dataset.k === state.pk ? "true" : "false"); });
+    setT(t === undefined ? state.t : t);
   }
   function closePlayer() { stopPlay(); $("player").hidden = true; state.edge = null; }
   function transitionLabel(tr) {
     if (tr.label) return tr.label;
+    if (tr.kind === "computed") return "Computed passage: " + (show(tr.method) || "method unknown") + ", run " + (show(tr.run_id) || UNKNOWN) + " (not generated)";
     if (tr.kind === "generated") return "Model output: " + (show(tr.model) || "model unknown") + ", run " + (show(tr.run_id) || UNKNOWN);
     return "Baseline crossfade (not generated)";
   }
   function setT(t) {
     t = Math.max(0, Math.min(1, t));
     state.t = t;
-    var e = edges[state.edge], tr = e.transition || {};
+    var e = edges[state.edge], tr = passagesOf(e)[state.pk || 0];
     var A = byId[state.from], B = byId[state.to];
     var LA = $("layerA"), LB = $("layerB"), F = $("layerF"), V = $("layerV"), seam = $("seam");
-    var gen = !!(state.frames || (tr.kind === "generated" && tr.clip_src));
+    var gen = !!(state.frames || tr.clip_src);
     var cap = $("caption");
     cap.textContent = "";
     var kind = document.createElement("span"); kind.className = "kind";
@@ -342,8 +372,14 @@
         V.hidden = false;
         if (V.duration && isFinite(V.duration)) V.currentTime = (state.reversed ? 1 - t : t) * V.duration;
       }
-      seam.hidden = false; seam.textContent = "Generated interpretation — not an archival image";
-      kind.className = "kind gen"; kind.textContent = "Model output";
+      seam.hidden = false;
+      if (tr.kind === "computed") {
+        seam.textContent = "Computed passage — not an archival image, not generated";
+        kind.className = "kind comp"; kind.textContent = "Computed passage, not generated";
+      } else {
+        seam.textContent = "Generated interpretation — not an archival image";
+        kind.className = "kind gen"; kind.textContent = "Model output";
+      }
       txt.textContent = transitionLabel(tr);
     } else {
       LA.style.opacity = String(1 - t); LB.style.opacity = String(t);
@@ -406,5 +442,5 @@
   (function () { var T = targets(); nodes.forEach(function (n) { state.pos[n.id] = T[n.id]; }); })();
   if (state.method) setMethod(state.method); else { $("legend-method").textContent = "no method in file"; draw(); updateNotice(); }
   renderPanel();
-  window.VIEWER = { state: state, setT: setT, select: select, openPlayer: openPlayer, setMethod: setMethod };
+  window.VIEWER = { state: state, setT: setT, setPassage: setPassage, select: select, openPlayer: openPlayer, setMethod: setMethod };
 })();

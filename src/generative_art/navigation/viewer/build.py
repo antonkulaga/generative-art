@@ -90,37 +90,44 @@ def _plan(graph: dict, roots: list[Path]) -> list[tuple[Path, str]]:
         copies.append((src, node["src"]))
 
     for i, edge in enumerate(graph["edges"]):
-        tr = edge.get("transition")
-        if tr is None:
+        # an edge may carry several prepared passages ("transitions", additive to schema 1);
+        # "transition" stays the default and the only one in older files
+        passages = edge.get("transitions") or ([edge["transition"]] if edge.get("transition") else [])
+        if not passages:
             problems.append(f"edge {i} ({edge['a']} -> {edge['b']}): no transition")
             continue
-        kind = tr.get("kind")
-        if kind == "crossfade":
-            continue
-        if kind != "generated":
-            problems.append(f"edge {i} ({edge['a']} -> {edge['b']}): unknown transition kind {kind!r}")
-            continue
-        where = f"edge {i} ({edge['a']} -> {edge['b']}), generated transition"
-        if tr.get("frames_dir"):
-            fdir = _resolve(tr["frames_dir"], roots)
-            if fdir is None or not fdir.is_dir():
-                problems.append(f"{where}: frames_dir {tr['frames_dir']!r} not found")
+        edge["transitions"] = passages
+        edge["transition"] = passages[0]
+        for k, tr in enumerate(passages):
+            kind = tr.get("kind")
+            if kind == "crossfade":
                 continue
-            frames = sorted(p for p in fdir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
-            if not frames:
-                problems.append(f"{where}: frames_dir {tr['frames_dir']!r} holds no PNG/JPG frames")
+            if kind not in ("generated", "computed"):
+                problems.append(f"edge {i} ({edge['a']} -> {edge['b']}): unknown transition kind {kind!r}")
                 continue
-            tr["frames"] = [f"media/transitions/e{i:04d}/{p.name}" for p in frames]
-            copies.extend(zip(frames, tr["frames"]))
-        elif tr.get("clip"):
-            clip = _resolve(tr["clip"], roots)
-            if clip is None or not clip.is_file():
-                problems.append(f"{where}: clip {tr['clip']!r} not found")
-                continue
-            tr["clip_src"] = f"media/transitions/e{i:04d}{clip.suffix.lower()}"
-            copies.append((clip, tr["clip_src"]))
-        else:
-            problems.append(f"{where}: neither frames_dir nor clip is given")
+            where = f"edge {i} ({edge['a']} -> {edge['b']}), {kind} passage {k}"
+            tag = f"e{i:04d}" if k == 0 else f"e{i:04d}_{k}"
+            if tr.get("frames_dir"):
+                fdir = _resolve(tr["frames_dir"], roots)
+                if fdir is None or not fdir.is_dir():
+                    problems.append(f"{where}: frames_dir {tr['frames_dir']!r} not found")
+                    continue
+                pattern = tr.get("frames_glob") or "*"
+                frames = sorted(p for p in fdir.glob(pattern) if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
+                if not frames:
+                    problems.append(f"{where}: frames_dir {tr['frames_dir']!r} holds no PNG/JPG frames matching {pattern!r}")
+                    continue
+                tr["frames"] = [f"media/transitions/{tag}/{p.name}" for p in frames]
+                copies.extend(zip(frames, tr["frames"]))
+            elif tr.get("clip"):
+                clip = _resolve(tr["clip"], roots)
+                if clip is None or not clip.is_file():
+                    problems.append(f"{where}: clip {tr['clip']!r} not found")
+                    continue
+                tr["clip_src"] = f"media/transitions/{tag}{clip.suffix.lower()}"
+                copies.append((clip, tr["clip_src"]))
+            else:
+                problems.append(f"{where}: neither frames_dir nor clip is given")
     if problems:
         raise FileNotFoundError(f"refusing to build, {len(problems)} problem(s):\n  " + "\n  ".join(problems))
     return copies

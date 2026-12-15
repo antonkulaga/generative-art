@@ -1,4 +1,11 @@
-"""Build the navigation graph JSON the viewer reads (schema 1).
+"""Build the navigation graph JSON the viewer reads (schema 1), and attach prepared passages to it.
+
+    uv run python -m generative_art.navigation.build attach --graph G --a ID --b ID --kind computed|generated \
+        --frames-dir DIR --label TEXT [--method M] [--model M] [--run-id R] [--frames-glob 'frame_*.png']
+
+appends a computed or generated passage to every edge of the pair (edge["transitions"], additive to schema 1).
+A rebuild of the graph carries the attached passages over from the existing output file, and says loudly which
+it had to drop because their pair no longer has an edge.
 
     uv run python -m generative_art.navigation.build --manifest PATH --out cache/navigation/graph.json \
         [--curator-edges PATH] [--k 3] [--root ROOT] [--dinov3 CONFIG] [--siglip2 CONFIG]
@@ -21,7 +28,14 @@ import numpy as np
 from generative_art.archive.manifest import READY, parse_statuses, read_manifest, resolve_local, usable
 from generative_art.archive.paths import resolve_root, repo_root_of_package
 from generative_art.embeddings.encoders import EncoderConfig, load_vectors
-from generative_art.navigation.graph import cosine_matrix, mix, model_edges, read_curator_edges
+from generative_art.navigation.graph import (
+    attach_passage,
+    carry_passages,
+    cosine_matrix,
+    mix,
+    model_edges,
+    read_curator_edges,
+)
 from generative_art.navigation.projection import project
 
 NODE_FIELDS = ("id", "title", "creator", "date_or_version", "archive", "record_url", "rights_label",
@@ -74,7 +88,49 @@ def build_graph(records: list[dict], vectors: dict[str, np.ndarray], ids: list[s
     }
 
 
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def attach_main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="python -m generative_art.navigation.build attach")
+    ap.add_argument("--graph", required=True, type=Path)
+    ap.add_argument("--a", required=True)
+    ap.add_argument("--b", required=True)
+    ap.add_argument("--kind", required=True, choices=("computed", "generated"))
+    ap.add_argument("--frames-dir", required=True, type=Path)
+    ap.add_argument("--frames-glob", default="*", help="which files in the folder are frames, e.g. 'frame_*.png'")
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--method", default=None, help="the algorithm of a computed passage")
+    ap.add_argument("--model", default=None, help="the model of a generated passage, with its revision")
+    ap.add_argument("--run-id", default=None)
+    args = ap.parse_args(argv)
+    fdir = args.frames_dir.resolve()
+    frames = sorted(p for p in fdir.glob(args.frames_glob) if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES) \
+        if fdir.is_dir() else []
+    if not frames:
+        print(f"refused: no frames matching {args.frames_glob!r} in {fdir}", file=sys.stderr)
+        return 2
+    graph = json.loads(args.graph.read_text(encoding="utf-8"))
+    passage = {"kind": args.kind, "label": args.label, "frames_dir": str(fdir), "frames_glob": args.frames_glob,
+               "n_frames": len(frames), "run_id": args.run_id}
+    if args.kind == "computed":
+        passage["method"] = args.method
+    else:
+        passage["model"] = args.model
+    try:
+        n = attach_passage(graph, args.a, args.b, passage)
+    except (KeyError, ValueError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    args.graph.write_text(json.dumps(graph, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"attached {args.kind} passage ({len(frames)} frames) to {n} edge(s) {args.a} -- {args.b} in {args.graph}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "attach":
+        return attach_main(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out", default="cache/navigation/graph.json")
@@ -121,6 +177,19 @@ def main(argv: list[str] | None = None) -> int:
     if not out.is_absolute():
         out = root / out
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        try:
+            old = json.loads(out.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            print(f"WARNING: existing {out} is not valid JSON; any passages attached to it are NOT carried over",
+                  file=sys.stderr)
+        else:
+            kept, dropped = carry_passages(old, graph)
+            if kept:
+                print(f"carried {kept} attached passage(s) over from the previous {out.name}", file=sys.stderr)
+            if dropped:
+                print(f"DROPPED attached passages for {len(dropped)} pair(s) that no longer have an edge: "
+                      + ", ".join(f"{a} -- {b}" for a, b in dropped), file=sys.stderr)
     out.write_text(json.dumps(graph, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     n_model = sum(e["source"] == "model" for e in graph["edges"])
     print(f"wrote {out}: nodes={len(graph['nodes'])} model_edges={n_model} curator_edges={len(curator)} "
