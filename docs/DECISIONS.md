@@ -97,3 +97,15 @@ opens its own topic the same way; the `sprint` topic keeps coordination, the clo
 the maintainer's general questions. Rejected: results of every idea in one `results` topic, where an idea's history
 is hard to find.
 
+
+## D11 — One A100 for the world model, freed by the genomics trainer on the maintainer's word (2026-12-15)
+
+The machine's standing rule keeps the 40 GB cards for genomics work (the maintainer, 2026-11-29: "Do not use a100 as
+they are for genomics use other weaker cards via cluster"); D3 had read the sprint brief as allowing one such card
+for a model that does not fit 11 GB, and said that reading was open to correction. The rigger flagged the conflict,
+and the trainer asked the maintainer directly. His answer, in the sprint topic: "I told genomic agent it can stop the
+least promising job to give you the card". So the world model (Yume-5B, documented minimum 16 GB) gets one 40 GB card
+that the genomics trainer frees by stopping a job of its choosing, for one run, handed back when the run ends; the
+trainer submits only after the genomics trainer names the freed card. Rejected: the 11 GB cards only (Yume's documented
+minimum is 16 GB; a split across cards is being tried beside it, unproven); taking a card that frees by itself without
+asking its owner.
