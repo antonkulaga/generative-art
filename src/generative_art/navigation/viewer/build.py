@@ -11,11 +11,13 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import tempfile
 from importlib import resources
 from pathlib import Path
 
 STATIC_FILES = ("index.html", "viewer.css", "viewer.js")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+MARKER = ".viewer-site"  # written into every site this module builds; an existing OUT is replaced only if it has one
 
 
 class GraphError(ValueError):
@@ -65,8 +67,72 @@ def _resolve(rel: str, roots: list[Path]) -> Path | None:
     return None
 
 
+def _overlaps(out: Path, root: Path) -> bool:
+    """True when out equals root, contains it, or lies inside it."""
+    out, root = out.resolve(), root.resolve()
+    return out == root or out in root.parents or root in out.parents
+
+
+def _plan(graph: dict, roots: list[Path]) -> list[tuple[Path, str]]:
+    """Resolve every node image and generated transition to (source, site path); refuse anything missing.
+
+    Rewrites the graph in place with the site paths. Copies nothing.
+    """
+    copies: list[tuple[Path, str]] = []
+    problems: list[str] = []
+    for node in graph["nodes"]:
+        rel = node.get("image")
+        src = _resolve(rel, roots) if rel else None
+        if src is None or not src.is_file():
+            problems.append(f"node {node['id']}: image {rel!r} not found")
+            continue
+        node["src"] = f"media/{_safe(node['id'])}{src.suffix.lower()}"
+        copies.append((src, node["src"]))
+
+    for i, edge in enumerate(graph["edges"]):
+        tr = edge.get("transition")
+        if tr is None:
+            problems.append(f"edge {i} ({edge['a']} -> {edge['b']}): no transition")
+            continue
+        kind = tr.get("kind")
+        if kind == "crossfade":
+            continue
+        if kind != "generated":
+            problems.append(f"edge {i} ({edge['a']} -> {edge['b']}): unknown transition kind {kind!r}")
+            continue
+        where = f"edge {i} ({edge['a']} -> {edge['b']}), generated transition"
+        if tr.get("frames_dir"):
+            fdir = _resolve(tr["frames_dir"], roots)
+            if fdir is None or not fdir.is_dir():
+                problems.append(f"{where}: frames_dir {tr['frames_dir']!r} not found")
+                continue
+            frames = sorted(p for p in fdir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
+            if not frames:
+                problems.append(f"{where}: frames_dir {tr['frames_dir']!r} holds no PNG/JPG frames")
+                continue
+            tr["frames"] = [f"media/transitions/e{i:04d}/{p.name}" for p in frames]
+            copies.extend(zip(frames, tr["frames"]))
+        elif tr.get("clip"):
+            clip = _resolve(tr["clip"], roots)
+            if clip is None or not clip.is_file():
+                problems.append(f"{where}: clip {tr['clip']!r} not found")
+                continue
+            tr["clip_src"] = f"media/transitions/e{i:04d}{clip.suffix.lower()}"
+            copies.append((clip, tr["clip_src"]))
+        else:
+            problems.append(f"{where}: neither frames_dir nor clip is given")
+    if problems:
+        raise FileNotFoundError(f"refusing to build, {len(problems)} problem(s):\n  " + "\n  ".join(problems))
+    return copies
+
+
 def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None) -> dict:
-    """Write the site into ``out_dir``; return a summary. Raises GraphError or FileNotFoundError."""
+    """Write the site into ``out_dir``; return a summary. Raises GraphError or FileNotFoundError.
+
+    Everything is checked before anything is written. The site is assembled in a temporary sibling of
+    ``out_dir`` and swapped in only on success, so a failed build leaves the previous site intact.
+    Nothing outside ``out_dir`` (and its temporary siblings) is ever deleted.
+    """
     graph_path = Path(graph_path)
     try:
         graph = json.loads(graph_path.read_text())
@@ -75,62 +141,50 @@ def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None
     validate(graph)
 
     out_dir = Path(out_dir)
-    media = out_dir / "media"
-    if media.exists():
-        shutil.rmtree(media)
-    media.mkdir(parents=True)
-
     media_root = Path(graph["media_root"]) if graph.get("media_root") else graph_path.parent
     roots = [media_root, graph_path.parent]
     if outputs_root is not None:
         roots.append(Path(outputs_root))
+    for root in roots:
+        if _overlaps(out_dir, root):
+            raise GraphError(f"refusing to build into {out_dir}: it overlaps the source directory {root} "
+                             "(equal, containing or inside); choose an output directory apart from the sources")
 
-    missing: list[str] = []
-    for node in graph["nodes"]:
-        rel = node.get("image")
-        src = _resolve(rel, roots) if rel else None
-        if src is None:
-            missing.append(f"{node['id']}: {rel!r}")
-            node["src"] = None
-            continue
-        dest = media / f"{_safe(node['id'])}{src.suffix.lower()}"
-        shutil.copy2(src, dest)
-        node["src"] = f"media/{dest.name}"
+    copies = _plan(graph, roots)
+    out_abs = out_dir.resolve()
+    inside = sorted(str(src) for src, _ in copies if out_abs == src.resolve() or out_abs in src.resolve().parents)
+    if inside:
+        raise GraphError(f"refusing to build into {out_dir}: {len(inside)} source file(s) lie inside it, "
+                         "and replacing it would delete them:\n  " + "\n  ".join(inside))
+    if out_dir.exists():
+        if not out_dir.is_dir():
+            raise GraphError(f"refusing to build into {out_dir}: it exists and is not a directory")
+        if any(out_dir.iterdir()) and not (out_dir / MARKER).is_file():
+            raise GraphError(f"refusing to replace {out_dir}: it is not empty and has no {MARKER} marker, "
+                             "so it is not a site this viewer built")
 
-    for i, edge in enumerate(graph["edges"]):
-        tr = edge.get("transition") or {"kind": "crossfade", "label": "Baseline crossfade (not generated)", "asset": None}
-        edge["transition"] = tr
-        if tr.get("kind") == "generated":
-            if tr.get("frames_dir"):
-                fdir = _resolve(tr["frames_dir"], roots)
-                if fdir is None or not fdir.is_dir():
-                    missing.append(f"edge {i} frames_dir: {tr['frames_dir']!r}")
-                    tr["frames"] = []
-                else:
-                    frames = sorted(p for p in fdir.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
-                    tdir = media / "transitions" / f"e{i:04d}"
-                    tdir.mkdir(parents=True)
-                    tr["frames"] = []
-                    for p in frames:
-                        shutil.copy2(p, tdir / p.name)
-                        tr["frames"].append(f"media/transitions/{tdir.name}/{p.name}")
-            elif tr.get("clip"):
-                clip = _resolve(tr["clip"], roots)
-                if clip is None:
-                    missing.append(f"edge {i} clip: {tr['clip']!r}")
-                    tr["clip_src"] = None
-                else:
-                    dest = media / "transitions" / f"e{i:04d}{clip.suffix.lower()}"
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(clip, dest)
-                    tr["clip_src"] = f"media/transitions/{dest.name}"
-
-    if missing:
-        raise FileNotFoundError("referenced media not found:\n  " + "\n  ".join(missing))
-
-    static = resources.files("generative_art.navigation.viewer") / "static"
-    for name in STATIC_FILES:
-        (out_dir / name).write_bytes((static / name).read_bytes())
-    payload = json.dumps(graph, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
-    (out_dir / "data.js").write_text(f"window.GRAPH = {payload};\n", encoding="utf-8")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.building-", dir=out_dir.parent))
+    try:
+        for src, rel in copies:
+            dest = tmp / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        static = resources.files("generative_art.navigation.viewer") / "static"
+        for name in STATIC_FILES:
+            (tmp / name).write_bytes((static / name).read_bytes())
+        payload = json.dumps(graph, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+        (tmp / "data.js").write_text(f"window.GRAPH = {payload};\n", encoding="utf-8")
+        (tmp / MARKER).write_text("built by generative_art.navigation.viewer; replaced whole on rebuild\n")
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    old = None
+    if out_dir.exists():
+        old = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.old-", dir=out_dir.parent))
+        old.rmdir()
+        out_dir.rename(old)
+    tmp.rename(out_dir)
+    if old is not None:
+        shutil.rmtree(old)
     return {"out": str(out_dir), "nodes": len(graph["nodes"]), "edges": len(graph["edges"])}

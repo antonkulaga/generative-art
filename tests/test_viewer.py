@@ -21,6 +21,13 @@ def edge_key(e: dict) -> tuple:
     return (e["a"], e["b"], e["source"], e["method"], e["score"])
 
 
+def graph_file(tmp_path: Path, name: str) -> Path:
+    """A graph written apart from the output directory (the build refuses an output inside the graph's folder)."""
+    d = tmp_path / "graphs"
+    d.mkdir(exist_ok=True)
+    return d / name
+
+
 @pytest.fixture
 def fixture_graph(tmp_path: Path) -> Path:
     return make_fixture(tmp_path / "fx")
@@ -55,8 +62,8 @@ def test_null_metadata_is_kept_null_and_the_page_says_unknown(fixture_graph: Pat
 
 
 def test_empty_and_single_node_graphs_build(tmp_path: Path):
-    empty = tmp_path / "empty.json"
-    empty.write_text(json.dumps({"schema": 1, "methods": {}, "nodes": [], "edges": [], "media_root": str(tmp_path)}))
+    empty = graph_file(tmp_path, "empty.json")
+    empty.write_text(json.dumps({"schema": 1, "methods": {}, "nodes": [], "edges": [], "media_root": str(empty.parent)}))
     assert build_site(empty, tmp_path / "s0")["nodes"] == 0
     fx = make_fixture(tmp_path / "fx", n_nodes=1, with_generated=False)
     g = json.loads(fx.read_text())
@@ -77,7 +84,7 @@ def test_empty_and_single_node_graphs_build(tmp_path: Path):
 def test_malformed_graph_is_refused(fixture_graph: Path, tmp_path: Path, mutate, message, capsys):
     g = json.loads(fixture_graph.read_text())
     mutate(g)
-    bad = tmp_path / "bad.json"
+    bad = graph_file(tmp_path, "bad.json")
     bad.write_text(json.dumps(g))
     with pytest.raises(GraphError, match=message):
         build_site(bad, tmp_path / "site")
@@ -89,7 +96,89 @@ def test_malformed_graph_is_refused(fixture_graph: Path, tmp_path: Path, mutate,
 def test_missing_image_is_refused_not_skipped(fixture_graph: Path, tmp_path: Path):
     g = json.loads(fixture_graph.read_text())
     g["nodes"][0]["image"] = "media/does_not_exist.png"
-    bad = tmp_path / "bad.json"
+    bad = graph_file(tmp_path, "bad.json")
     bad.write_text(json.dumps(g))
     with pytest.raises(FileNotFoundError, match="does_not_exist"):
         build_site(bad, tmp_path / "site")
+
+
+def _snapshot(root: Path) -> dict:
+    return {p.relative_to(root): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+@pytest.mark.parametrize("where", ["equal", "inside", "contains"])
+def test_output_overlapping_the_sources_is_refused_and_touches_nothing(fixture_graph: Path, tmp_path: Path, where, capsys):
+    fx = fixture_graph.parent
+    out = {"equal": fx, "inside": fx / "media", "contains": tmp_path}[where]
+    before = _snapshot(fx)
+    with pytest.raises(GraphError, match="overlaps the source"):
+        build_site(fixture_graph, out)
+    assert main(["build", "--graph", str(fixture_graph), "--out", str(out)]) == 2
+    assert "overlaps the source" in capsys.readouterr().err
+    assert _snapshot(fx) == before
+
+
+def test_failed_rebuild_leaves_the_previous_site_intact(fixture_graph: Path, tmp_path: Path):
+    site = tmp_path / "site"
+    build_site(fixture_graph, site)
+    before = _snapshot(site)
+    g = json.loads(fixture_graph.read_text())
+    g["nodes"][-1]["image"] = "media/gone.png"
+    bad = graph_file(tmp_path, "bad.json")
+    bad.write_text(json.dumps(g))
+    with pytest.raises(FileNotFoundError, match="gone.png"):
+        build_site(bad, site)
+    assert _snapshot(site) == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(["fx", "site", "graphs"])
+
+
+@pytest.mark.parametrize("case", ["empty_frames_dir", "no_asset", "missing_clip", "missing_frames_dir"])
+def test_generated_transition_without_its_asset_is_refused(fixture_graph: Path, tmp_path: Path, case):
+    g = json.loads(fixture_graph.read_text())
+    i = next(k for k, e in enumerate(g["edges"]) if e["transition"]["kind"] == "generated")
+    tr = g["edges"][i]["transition"]
+    if case == "empty_frames_dir":
+        (tmp_path / "fx" / "media" / "empty").mkdir()
+        tr["frames_dir"] = "media/empty"
+    elif case == "no_asset":
+        tr.pop("frames_dir")
+    elif case == "missing_clip":
+        tr.pop("frames_dir")
+        tr["clip"] = "media/nope.mp4"
+    else:
+        tr["frames_dir"] = "media/nope"
+    bad = graph_file(tmp_path, "bad.json")
+    bad.write_text(json.dumps(g))
+    with pytest.raises(FileNotFoundError, match=rf"edge {i} \("):
+        build_site(bad, tmp_path / "site")
+    assert not (tmp_path / "site").exists()
+
+
+def test_source_image_inside_out_is_refused_and_not_deleted(fixture_graph: Path, tmp_path: Path):
+    site = tmp_path / "site"
+    build_site(fixture_graph, site)
+    original = site / "original.png"
+    original.write_bytes((fixture_graph.parent / "media" / "synthetic_01.png").read_bytes())
+    g = json.loads(fixture_graph.read_text())
+    g["nodes"][0]["image"] = str(original.resolve())  # absolute, outside the declared roots
+    bad = graph_file(tmp_path, "abs.json")
+    bad.write_text(json.dumps(g))
+    before = _snapshot(site)
+    with pytest.raises(GraphError, match="lie inside it"):
+        build_site(bad, site)
+    assert _snapshot(site) == before and original.is_file()
+
+
+def test_non_site_directory_is_not_replaced(fixture_graph: Path, tmp_path: Path, capsys):
+    out = tmp_path / "someones_folder"
+    out.mkdir()
+    (out / "notes.txt").write_text("keep me")
+    with pytest.raises(GraphError, match="not a site this viewer built"):
+        build_site(fixture_graph, out)
+    assert main(["build", "--graph", str(fixture_graph), "--out", str(out)]) == 2
+    assert _snapshot(out) == {Path("notes.txt"): b"keep me"}
+    empty = tmp_path / "empty_out"
+    empty.mkdir()
+    build_site(fixture_graph, empty)  # an empty directory is fine
+    assert (empty / "index.html").is_file()
+    build_site(fixture_graph, empty)  # and a site we built is replaced
