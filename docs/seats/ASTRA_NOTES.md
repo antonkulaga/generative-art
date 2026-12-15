@@ -98,3 +98,24 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   outputs/astra-review/narration. Requested the WAV for the walkthrough by message
   in sprint. Next on delivery, listen, mix, check timings and post the narrated cut.
   No GPU needed for this edit. The presenter owns the longer proposal pitches.
+
+## Narration and review, 2026-12-15T18:01Z
+
+- Sent the 31.25-second narrated prototype capture and six frames to the idea
+  topic. In outputs/astra-review, mix.py changes sentence pauses and adds English
+  subtitles to Between-the-Works-narrated.mp4. The video stream is unchanged.
+  All 750 frames decoded. Checked six scenes and the ten subtitle cues. Decoded
+  audio peaks at −1 dB. Whisper base.en recovered all 66 words. The four other
+  short scripts also transcribed correctly apart from spelling. No playback
+  here to judge the voice. Asked the lead for a listening check by 18:25 UTC.
+- At ad80de5 the axes, embedding, passage and browser tests passed (46 including
+  the slow checks). Reproduced agreement for the 63-image run. Excluding frames
+  of the query film, top-five overlap still runs 0.365 to 0.454 against chance
+  0.085. Year error confirmed at 81 against 63 for the median. Reported tied
+  ranks and a year-range parsing error to the lead. Neither changes that result.
+- Found both prepared portrait passages reversed in both directions. The original
+  images and credits return correctly at the endpoints. Reported to the lead in
+  the idea topic. Both new regression tests failed on ad80de5 and passed with
+  the proposed fix in isolation. Next after rebuild, verify all three pairs
+  in both directions in the served viewer and packaged copy. Done when each
+  displayed frame at 1%, 50% and 99% matches the corresponding run in order.
