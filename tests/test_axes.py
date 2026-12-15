@@ -31,6 +31,7 @@ def _rng():
     ("1845 (per file title)", 1845),
     ("circa 325 CE", 325),
     ("1633", 1633),
+    ("1910-1915", None), ("1910 - 1915 (dates vary)", None), ("1910–1915", None),
     ("latest 11th century", None),
     ("late 17th century", None),
     ("18th century or 19th century", None),
@@ -127,3 +128,13 @@ def test_siglip_text_axis_flips_on_real_model():
     np.testing.assert_allclose(np.linalg.norm(t, axis=1), 1, rtol=1e-5)
     img = t[2:3]
     assert axis_scores(img, t[0], t[1])[0] == pytest.approx(-axis_scores(img, t[1], t[0])[0])
+
+
+def test_spearman_gives_tied_values_their_average_rank():
+    from scipy.stats import spearmanr
+
+    from generative_art.axes.date import _spearman
+
+    a = [1937, 1937, 1937, 1948, 1948, 1650, 2013, 1937]
+    b = [3.0, 1.0, 2.0, 5.0, 4.0, 0.5, 9.0, 2.0]
+    assert abs(_spearman(a, b) - spearmanr(a, b).statistic) < 1e-12

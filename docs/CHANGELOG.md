@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The date axis: a range such as 1910-1915 is no longer read as 1910, and Spearman's rho gives tied years their average
+  rank (59 dates hold 19 distinct years). Both found by the co-lead's review; each test fails on the old code. The
+  axis still fails as before.
+- The demo pick-list carries the narrated walkthrough and the ten seconds on the generated passage.
 - A prepared passage records the work its frames start from (`start`), and the viewer plays it from there. Both portrait
   passages had played backwards: edges store their ends sorted, and the viewer reversed by that order (an independent
   review found it; the new browser test fails on the old logic).

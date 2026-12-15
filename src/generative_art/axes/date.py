@@ -11,7 +11,7 @@ import re
 
 import numpy as np
 
-_YEAR = re.compile(r"^\s*(?:c(?:irca|a)?\.?\s+)?(\d{3,4})(?:\s*(?:CE|AD))?(?=$|[\s\-T(;,])")
+_YEAR = re.compile(r"^\s*(?:c(?:irca|a)?\.?\s+)?(\d{3,4})(?:\s*(?:CE|AD))?(?!\s*[-–]\s*\d{3,4}\b)(?=$|[\s\-T(;,])")
 
 
 def parse_year(text) -> int | None:
@@ -88,8 +88,11 @@ def grouped_cv(x: np.ndarray, y: np.ndarray, groups: list[str]) -> dict:
 
 
 def _spearman(a, b) -> float:
-    ra, rb = np.argsort(np.argsort(a)), np.argsort(np.argsort(b))
-    return float(np.corrcoef(ra, rb)[0, 1])
+    """Spearman's rho with tied values given their average rank (59 dates hold only 19 distinct years; a double
+    argsort broke ties by position and moved rho)."""
+    from scipy.stats import rankdata
+
+    return float(np.corrcoef(rankdata(a), rankdata(b))[0, 1])
 
 
 def fit_full(x, y, groups) -> tuple[np.ndarray, float, float]:

@@ -25,10 +25,16 @@ missing = "Generated passages for more than one pair: the generator cuts instead
   caption = "The map at a 50/50 balance between DINOv3 and SigLIP 2: newsreel frames gather on the left, pages and calligrams on the right; solid lines proposed by the models, dashed lines picked by the agents as curator stand-ins."
 
   [[ideas.pieces]]
-  path = "outputs/astra-review/Between-the-Works-subtitled.mp4"
+  path = "outputs/astra-review/Between-the-Works-narrated.mp4"
   kind = "video"
   evidence = "prototype capture"
-  caption = "Walkthrough of the running viewer (31 s, subtitles burnt in): the map, the balance slider, a passage scrubbed forward and back, and the original with its credit at arrival."
+  caption = "Narrated walkthrough of the running viewer (31 s; synthetic voice, Qwen3-TTS): the map, the balance slider, a passage scrubbed forward and back, and the original with its credit at arrival. Made by the co-lead seat."
+
+  [[ideas.pieces]]
+  path = "outputs/astra-review/Between-the-Works-seed43.mp4"
+  kind = "video"
+  evidence = "prototype capture"
+  caption = "Ten seconds in the viewer on the generated passage (LTX-Video 2B 0.9.8 distilled, seed 43, model output inside a prototype capture): the dove calligram folding toward the menorah, slowed, with a hold at the midpoint."
 
   [[ideas.pieces]]
   path = "outputs/review/viewer/round2/real2-player_050.png"
