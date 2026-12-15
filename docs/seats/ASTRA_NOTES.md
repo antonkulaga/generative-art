@@ -55,3 +55,13 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   (200,200,200) halfway. In viewer.js both layers become translucent and expose
   the stage. Recheck rendered pixels after the fix, including differing image sizes.
   Prototype captures in outputs/astra-review/step-{0,0.5,1}.png.
+
+## Thumbnail review on build/viewer at 90aa5d9
+
+- Closed the covered-centre finding on this revision. All four browser tests passed.
+  In Chromium on the 63-image graph every thumbnail centre hit its own button across
+  all three layouts at 1440 × 900 and 1920 × 1080. All 403 edge records matched the
+  original graph after layout changes. The selected calligram title wrapped inside
+  the map at both sizes. Prototype capture in outputs/astra-review/mix-1440-90aa5d9.png.
+- Pending with lead and viewer owner: crossfade pixel check, computed warp versus
+  generated labels, and adjustable encoder balance when those changes arrive.
