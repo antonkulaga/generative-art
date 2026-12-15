@@ -184,3 +184,26 @@ def test_cli_zero_matches_falls_back_loudly(tmp_path, capsys):
     b = np.asarray(Image.open(out / "frame_0004.png"))
     mid = np.asarray(Image.open(out / "frame_0002.png")).astype(int)
     assert np.abs(mid - crossfade_frame(a, b, 0.5).astype(int)).max() <= 1
+
+
+# --- excluded patches ---------------------------------------------------------------------------------------------
+
+
+def test_border_ring_and_invalid_patches_never_match():
+    """Identical random features match every patch to itself, except those marked invalid on either side."""
+    from generative_art.correspondence.match import mutual_matches, valid_patches
+
+    g = torch.Generator().manual_seed(0)
+    f = torch.nn.functional.normalize(torch.randn(6, 8, 32, generator=g), dim=-1)
+    valid = valid_patches(np.ones((6, 8)), 0.5, border=1)
+    assert valid.sum() == 4 * 6
+    full = mutual_matches(f, f, (128, 96), (128, 96))
+    assert full.n_mutual == 48 and np.allclose(full.pts_a, full.pts_b)
+    m = mutual_matches(f, f, (128, 96), (128, 96), valid, None)
+    assert m.n_mutual == 24 and np.allclose(m.pts_a, m.pts_b)
+    inner = {(x, y) for x, y in m.pts_a}
+    assert all(16 < x < 112 and 16 < y < 80 for x, y in inner)
+    # a flat patch (contrast below the threshold) is excluded too
+    c = np.ones((6, 8))
+    c[3, 3] = 0.0
+    assert mutual_matches(f, f, (128, 96), (128, 96), None, valid_patches(c, 0.5, 0)).n_mutual == 47

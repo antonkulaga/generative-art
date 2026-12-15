@@ -68,6 +68,22 @@ def patch_features(enc: Encoder, img: Image.Image, long_side: int = 768) -> torc
     return torch.nn.functional.normalize(tokens.float(), dim=-1).reshape(gh, gw, -1).cpu()
 
 
+def patch_contrast(img: Image.Image, long_side: int, patch: int) -> np.ndarray:
+    """Standard deviation of grey levels (0..1) inside each patch, at the encoder's input size, shape (gh, gw)."""
+    w, h = feature_size(img.width, img.height, long_side, patch)
+    g = np.asarray(img.convert("L").resize((w, h), Image.BICUBIC), dtype=np.float64) / 255.0
+    return g.reshape(h // patch, patch, w // patch, patch).std(axis=(1, 3))
+
+
+def valid_patches(contrast: np.ndarray, min_contrast: float, border: int) -> np.ndarray:
+    """Patches allowed to match: grey-level std >= min_contrast and not within `border` patches of the edge."""
+    ok = contrast >= min_contrast
+    if border > 0:
+        ok[:border, :] = ok[-border:, :] = False
+        ok[:, :border] = ok[:, -border:] = False
+    return ok
+
+
 def patch_centres(gh: int, gw: int, width: int, height: int) -> np.ndarray:
     """Patch centres of a gh x gw grid, in the original image's pixel frame, shape (gh*gw, 2) as (x, y)."""
     ys, xs = np.meshgrid(np.arange(gh), np.arange(gw), indexing="ij")
@@ -85,7 +101,7 @@ class Matches:
     n_patches_b: int
     grid_a: tuple[int, int]  # (gh, gw)
     grid_b: tuple[int, int]
-    best_scores_a: np.ndarray  # (Na,) each A patch's best cosine to any B patch, mutual or not
+    best_scores_a: np.ndarray  # each valid A patch's best cosine to any valid B patch, mutual or not
 
     @property
     def n_mutual(self) -> int:
@@ -104,17 +120,31 @@ class Matches:
         )
 
 
-def mutual_matches(fa: torch.Tensor, fb: torch.Tensor, size_a: tuple[int, int], size_b: tuple[int, int]) -> Matches:
-    """Mutual nearest neighbours under cosine similarity. size_* are the original (width, height)."""
+def mutual_matches(
+    fa: torch.Tensor,
+    fb: torch.Tensor,
+    size_a: tuple[int, int],
+    size_b: tuple[int, int],
+    valid_a: np.ndarray | None = None,
+    valid_b: np.ndarray | None = None,
+) -> Matches:
+    """Mutual nearest neighbours under cosine similarity. size_* are the original (width, height).
+
+    valid_* (gh, gw) booleans, optional: patches marked False (e.g. flat black film borders) take part in no match.
+    """
     gha, gwa, c = fa.shape
     ghb, gwb, _ = fb.shape
     a = fa.reshape(-1, c)
     b = fb.reshape(-1, c)
     sim = a @ b.T  # (Na, Nb), cosine since both are unit length
+    if valid_a is not None:
+        sim[~torch.as_tensor(valid_a.ravel()), :] = -2.0
+    if valid_b is not None:
+        sim[:, ~torch.as_tensor(valid_b.ravel())] = -2.0
     best_b = sim.argmax(dim=1)  # for each A patch
     best_a = sim.argmax(dim=0)  # for each B patch
     ia = torch.arange(a.shape[0])
-    mutual = best_a[best_b] == ia
+    mutual = (best_a[best_b] == ia) & (sim[ia, best_b] > -2.0)
     ia = ia[mutual]
     ib = best_b[mutual]
     scores = sim[ia, ib].numpy().astype(np.float64)
@@ -129,7 +159,7 @@ def mutual_matches(fa: torch.Tensor, fb: torch.Tensor, size_a: tuple[int, int], 
         n_patches_b=b.shape[0],
         grid_a=(gha, gwa),
         grid_b=(ghb, gwb),
-        best_scores_a=sim.max(dim=1).values.numpy().astype(np.float64),
+        best_scores_a=(lambda v: v[v > -2.0])(sim.max(dim=1).values.numpy().astype(np.float64)),
     )
 
 

@@ -22,7 +22,9 @@ import torch
 from PIL import Image, ImageDraw
 
 from . import LABEL
-from .match import MODEL_ID, load_encoder, load_rgb, mutual_matches, patch_features, quantiles
+from .match import (
+    MODEL_ID, load_encoder, load_rgb, mutual_matches, patch_contrast, patch_features, quantiles, valid_patches,
+)
 from .warp import WarpParams, canvas_size, crossfade_frame, flow_field, letterbox, warp_frame
 
 CONTACT_TS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
@@ -34,6 +36,20 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def cached_features(enc, img, path: Path, long_side: int, cache_dir: Path | None):
+    """Patch features, read from / written to cache_dir keyed by the file's sha256, model, revision and size."""
+    if cache_dir is None:
+        return patch_features(enc, img, long_side), "not cached"
+    key = f"{sha256(path)}_{enc.model_id.replace('/', '--')}_{enc.revision}_{long_side}.pt"
+    f = cache_dir / key
+    if f.is_file():
+        return torch.load(f), "cache hit"
+    feats = patch_features(enc, img, long_side)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(feats, f)
+    return feats, "computed and cached"
 
 
 def score_colour(s: float, lo: float, hi: float) -> tuple[int, int, int]:
@@ -103,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--feature-long-side", type=int, default=768, help="long side for the encoder, rounded to 16")
     ap.add_argument("--canvas-long-side", type=int, default=768)
     ap.add_argument("--min-score", type=float, default=0.3, help="mutual matches below this cosine are dropped")
+    ap.add_argument("--min-contrast", type=float, default=0.0,
+                    help="patches whose grey-level std (0..1) is below this take part in no match (0 = off)")
+    ap.add_argument("--border-patches", type=int, default=1,
+                    help="the outermost rings of patches (film edges, black bars) take part in no match")
+    ap.add_argument("--cache-dir", type=Path, default=None, help="where patch features are cached (optional)")
     ap.add_argument("--sigma", type=float, default=40.0)
     ap.add_argument("--lam", type=float, default=1.0)
     ap.add_argument("--step", type=int, default=8)
@@ -123,10 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     img_a, img_b = load_rgb(args.a), load_rgb(args.b)
     enc = load_encoder(args.model, device)
     t_load = time.time()
-    fa = patch_features(enc, img_a, args.feature_long_side)
-    fb = patch_features(enc, img_b, args.feature_long_side)
+    fa, cache_a = cached_features(enc, img_a, args.a, args.feature_long_side, args.cache_dir)
+    fb, cache_b = cached_features(enc, img_b, args.b, args.feature_long_side, args.cache_dir)
     t_feat = time.time()
-    m_all = mutual_matches(fa, fb, img_a.size, img_b.size)
+    valid_a = valid_patches(patch_contrast(img_a, args.feature_long_side, enc.patch_size), args.min_contrast,
+                            args.border_patches)
+    valid_b = valid_patches(patch_contrast(img_b, args.feature_long_side, enc.patch_size), args.min_contrast,
+                            args.border_patches)
+    m_all = mutual_matches(fa, fb, img_a.size, img_b.size, valid_a, valid_b)
     m = m_all.filtered(args.min_score)
 
     cw, ch = canvas_size(img_a.width, img_a.height, args.canvas_long_side)
@@ -189,9 +214,12 @@ def main(argv: list[str] | None = None) -> int:
                   "num_register_tokens": enc.num_register_tokens},
         "feature_grid": {"a": list(m_all.grid_a), "b": list(m_all.grid_b)},
         "n_patches": {"a": m_all.n_patches_a, "b": m_all.n_patches_b},
+        "n_patches_excluded_border_or_flat": {"a": int((~valid_a).sum()), "b": int((~valid_b).sum())},
+        "feature_cache": {"a": cache_a, "b": cache_b},
         "mutual_matches": {
             "n": m_all.n_mutual,
             "fraction_of_smaller_grid": round(m_all.mutual_fraction, 4),
+            "fraction_of_smaller_grid_note": "denominator counts all patches, flat ones included",
             "score_quantiles": quantiles(m_all.scores),
         },
         "kept_matches": {
