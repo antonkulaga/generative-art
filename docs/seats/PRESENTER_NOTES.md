@@ -33,7 +33,7 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   promising, the stitched and nested worlds unresolved.
 
 ## Open
-1. Merge `walkable.jsonl` into the manifest (validate keys and hashes) and commit, if the lead lands it.
+1. Walkable works merged (manifest at 97), for the lead to land.
 2. Desk question 209 (PO.EX permission) still open, default: nothing sent.
 3. Results-topic post 650448438 stays (no move command in the kit).
 
