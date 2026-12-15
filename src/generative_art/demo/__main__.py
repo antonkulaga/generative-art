@@ -23,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", required=True, type=Path, help="relative paths are taken under --root")
     b.add_argument("--root", type=Path, default=None,
                    help="the checkout whose outputs/ and cache/ hold the pieces (default: GENART_ROOT, else cwd)")
+    study = sub.add_parser("copies", help="build What the Model Forgets from the three recorded 30-pass runs")
+    study.add_argument("--runs", required=True, type=Path, help="directory of VAE run folders")
+    study.add_argument("--out", required=True, type=Path, help="new site directory")
+    study.add_argument("--root", type=Path, default=None, help="checkout with the manifest and source images")
     c = sub.add_parser("capture", help="full-page and per-section screenshots of a built page")
     c.add_argument("--dir", type=Path, default=None, help="the built demo (default: ROOT/outputs/demo)")
     c.add_argument("--out", required=True, type=Path)
@@ -42,6 +46,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"built {info['out']}/index.html: {info['ideas']} ideas, {info['pieces']} pieces, commit {info['commit']}")
         for note in info["notes"]:
             print(f"note: {note}", file=sys.stderr)
+    elif args.cmd == "copies":
+        from generative_art.demo.copies import build_copies
+
+        try:
+            build_copies(args.root or _default_root(), args.runs, args.out)
+        except (ValueError, OSError) as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 2
+        print(f"built {args.out}/index.html")
     elif args.cmd == "capture":
         from generative_art.demo.capture import capture
 

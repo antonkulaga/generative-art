@@ -183,6 +183,10 @@ point lists it here, with what it does, in the same commit. Every entry point is
   accepts one interactive site. With `version = 2` each site has its own `link_text` and gets its own directory in
   the order listed (`site/`, `site-2/`, and so on).
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
+- `uv run python -m generative_art.demo copies --runs "$GENART_VAE_RUNS" --out outputs/review/copies` builds
+  the offline What the Model Forgets study before the main demo. Use a fresh output directory.
+  `GENART_VAE_RUNS` names the parent of the three full-resolution run folders. Setting it also enables
+  the browser and input checks on those private runs in `tests/test_demo_copies.py`.
 - `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 
 **Run the commands yourself** rather than telling the person to run them, except where a command

@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- What the Model Forgets now opens as a second offline experience in the demo. Visitors can choose among three
+  works, scrub through 30 recorded copies of each and reveal the archival input with touch, a pointer or the
+  keyboard. The builder checks source eligibility, input hashes, fitted pixels at zero and the full set of PNGs.
+  The new 20-second recording shows the working gesture. The earlier film still contains the original mock-up.
+
 - Demo pick-lists can opt into version 2 to include multiple interactive sites with separate links and directories.
   The first map still opens from `site/index.html`. Existing pick-lists keep the single-site limit.
 

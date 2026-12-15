@@ -5,6 +5,7 @@
 # the agents', provisional; none is the artist's. `wide = true` lets a piece span the full row.
 # First pick, 2026-12-15: an edit of this file and a rerun is the final cherry-pick.
 
+version = 2
 title = "Between the Works"
 intro = """What makes two artworks belong together? Open the map or play a film. The first three projects propose different encounters with an archive. The last two test how the map makes connections.
 
@@ -21,6 +22,7 @@ missing = "The team chose the dashed routes. The artist has yet to review them. 
   [[ideas.pieces]]
   path = "outputs/viewer/exhibition"
   kind = "site"
+  link_text = "Open the interactive map"
   evidence = "prototype capture"
   caption = "Open the interactive archive. Select a work and follow a link. Switch between Exhibition and Study to see the image and its record."
 
@@ -62,14 +64,29 @@ missing = "The team chose the dashed routes. The artist has yet to review them. 
 slug = "what-the-model-forgets"
 title = "What the Model Forgets"
 description = "Choose a word near the fountain. Try to read it after five copies. At thirty, can you still recognise the dove?"
-works_today = "The film follows three works through 30 successive copies made by a video autoencoder. Each copy becomes the next input."
-missing = "The proposed hand gesture to restore the page appears as a still mock-up. Visitors cannot yet scrub through the copies."
+works_today = "Scrub through 30 copies of each of three works. Press and drag on a copy to see the archival source through a circular window."
+missing = "The physical lectern and the artist’s annotations are proposals. The browser uses a pointer, touch or keyboard."
+
+  [[ideas.pieces]]
+  path = "outputs/review/copies"
+  kind = "site"
+  link_text = "Try the thirty copies"
+  evidence = "prototype capture"
+  caption = "Start at copy zero and move the slider. Press the page to compare it with the source. On a keyboard, focus the page, hold Space and move with the arrows."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-hrabanus-laudibus-crucis-f24v", "open-limbourg-tres-riches-heures-octobre"]
+
+  [[ideas.pieces]]
+  path = "outputs/astra-review/Read-it-again.mp4"
+  kind = "video"
+  evidence = "prototype capture"
+  caption = "Read it again · 20 s, synthetic narration. Watch the words return inside the circle as it crosses the fountain."
+  source_ids = ["open-apollinaire-la-colombe-poignardee"]
 
   [[ideas.pieces]]
   path = "outputs/what-the-model-forgets/film/what-the-model-forgets_film.mp4"
   kind = "video"
   evidence = "model output"
-  caption = "One minute with three pages. The original, the copies and the proposed hand gesture carry separate labels. The gesture is a concept visualization. The narration is synthetic."
+  caption = "One minute with three pages, synthetic narration. This earlier film illustrates the gesture with a mock-up. The shorter recording shows the working browser version."
   source_ids = ["open-apollinaire-la-colombe-poignardee", "open-hrabanus-laudibus-crucis-f24v", "open-limbourg-tres-riches-heures-octobre"]
   wide = true
 
@@ -97,11 +114,11 @@ missing = "The proposed hand gesture to restore the page appears as a still mock
   source_ids = ["open-apollinaire-la-colombe-poignardee", "open-hrabanus-laudibus-crucis-f24v"]
 
   [[ideas.pieces]]
-  path = "outputs/what-the-model-forgets/visuals/restore_mockup_colombe.png"
+  path = "outputs/astra-review/proof-1-1440.png"
   kind = "image"
-  evidence = "concept visualization"
-  caption = "A still mock-up of the restoring hand: pass 30 (model output) with a disc of the archival input pasted back. Not an implemented effect."
-  source_ids = ["open-apollinaire-la-colombe-poignardee"]
+  evidence = "prototype capture"
+  caption = "Copy 30 of the Hrabanus page. The circle exposes the letter grid and a part of the green cross."
+  source_ids = ["open-hrabanus-laudibus-crucis-f24v"]
 
   [[ideas.pieces]]
   path = "outputs/between-the-works/generated/pair2-str08-compare.png"

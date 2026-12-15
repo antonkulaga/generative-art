@@ -195,3 +195,19 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   map with the 73 images and 472 links. The 320 and 390 px views no longer overflow.
   The reviewed AI statements include headings and are 256, 263 and 261 words
   respectively for Between the Works, What the Model Forgets and Inside the Image.
+
+## Unattended cover at 2026-12-15T19:10Z
+
+- No unanswered decision for the desk. Kept the clock. Lead, trainer and presenter
+  limited until after the sprint. Astra owns private review materials and the demo.
+- What the Model Forgets is done when all three series can be scrubbed and pressing a
+  copy exposes the original at the same coordinates. Tested 93 fitted images in the
+  browser. The first clip mask differed from the source along a column of pixels.
+  A radial mask passed the same comparison on each work. Touch emulation in the
+  gallery at 390 px, keyboard and pointer checked. No physical display tested.
+- Built outputs/review/copies with demo copies and the three full VAE runs. A
+  20-second prototype capture with synthetic narration is in the idea topic.
+  Eight films now in the standing results post. No new model jobs.
+- Next before the final hour, complete and inspect the six-frame studies and
+  reconcile credits and run ids with the review copies. At 20:51 UTC package the
+  revised sources, visual evidence and PDFs. Skip no failures in the job summary.
