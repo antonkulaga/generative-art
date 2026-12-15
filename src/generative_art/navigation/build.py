@@ -1,0 +1,122 @@
+"""Build the navigation graph JSON the viewer reads (schema 1).
+
+    uv run python -m generative_art.navigation.build --manifest PATH --out cache/navigation/graph.json \
+        [--curator-edges PATH] [--k 3] [--root ROOT] [--dinov3 CONFIG] [--siglip2 CONFIG]
+
+Reads cached embeddings only (run `generative_art.embeddings.extract` first for both encoders); a record without
+a cached vector for either encoder is reported and left out of the graph, loudly. `--out` relative paths resolve
+under the root. `media_root` is `<root>/data/media`; each node's `image` is relative to it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+from generative_art.archive.manifest import read_manifest, resolve_local, usable
+from generative_art.archive.paths import resolve_root, repo_root_of_package
+from generative_art.embeddings.encoders import EncoderConfig, load_vectors
+from generative_art.navigation.graph import cosine_matrix, mix, model_edges, read_curator_edges
+from generative_art.navigation.projection import project
+
+NODE_FIELDS = ("id", "title", "creator", "date_or_version", "archive", "record_url", "rights_label",
+               "permission_status", "required_credit", "notes")
+DEFAULT_CONFIGS = {
+    "dinov3": repo_root_of_package() / "configs" / "encoders" / "dinov3_vitl16.toml",
+    "siglip2": repo_root_of_package() / "configs" / "encoders" / "siglip2_base_naflex.toml",
+}
+
+
+def build_graph(records: list[dict], vectors: dict[str, np.ndarray], ids: list[str], cfgs: dict[str, EncoderConfig],
+                root: Path, manifest: str, k: int = 3, curator: list[dict] | None = None, seed: int = 0) -> dict:
+    """Pure assembly from vectors (rows aligned with sorted `ids`)."""
+    assert ids == sorted(ids)
+    sims = {"dinov3": cosine_matrix(vectors["dinov3"]), "siglip2": cosine_matrix(vectors["siglip2"])}
+    if ids:
+        sims["mix_0.5"] = mix(sims["dinov3"], sims["siglip2"], 0.5)
+    else:
+        sims["mix_0.5"] = np.zeros((0, 0))
+    layouts, algos = {}, set()
+    for m in ("dinov3", "siglip2", "mix_0.5"):
+        xy, algo = project(sims[m], seed=seed)
+        layouts[m] = xy
+        algos.add(algo)
+    media_root = (root / "data" / "media").resolve()
+    by_id = {r["id"]: r for r in records}
+    nodes = []
+    for i, nid in enumerate(ids):
+        r = by_id[nid]
+        img = resolve_local(r, root).resolve()
+        node = {f: r[f] for f in NODE_FIELDS}
+        node["image"] = str(img.relative_to(media_root))
+        node["width"], node["height"] = r["width"], r["height"]
+        node["layouts"] = {m: [round(float(layouts[m][i, 0]), 6), round(float(layouts[m][i, 1]), 6)]
+                           for m in ("dinov3", "siglip2", "mix_0.5")}
+        nodes.append(node)
+    return {
+        "schema": 1,
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "manifest": str(manifest),
+        "media_root": str(media_root),
+        "methods": {
+            "dinov3": {"model_id": cfgs["dinov3"].model_id, "revision": cfgs["dinov3"].revision, "alpha": 1.0},
+            "siglip2": {"model_id": cfgs["siglip2"].model_id, "revision": cfgs["siglip2"].revision, "alpha": 0.0},
+            "mix_0.5": {"alpha": 0.5},
+        },
+        "projection": {"algorithm": "|".join(sorted(algos)), "seed": seed},
+        "nodes": nodes,
+        "edges": model_edges(sims, ids, k) + list(curator or []),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--out", default="cache/navigation/graph.json")
+    ap.add_argument("--curator-edges", default=None)
+    ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--root", default=None)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--dinov3", default=str(DEFAULT_CONFIGS["dinov3"]))
+    ap.add_argument("--siglip2", default=str(DEFAULT_CONFIGS["siglip2"]))
+    args = ap.parse_args(argv)
+
+    root = resolve_root(args.root)
+    records, report = read_manifest(args.manifest, root)
+    print(report.summary(), file=sys.stderr)
+    recs = usable(records, report)
+    cfgs = {"dinov3": EncoderConfig.load(args.dinov3), "siglip2": EncoderConfig.load(args.siglip2)}
+    loaded = {m: load_vectors(recs, root, c) for m, c in cfgs.items()}
+    have = set(loaded["dinov3"][0]) & set(loaded["siglip2"][0])
+    missing = sorted({r["id"] for r in recs} - have)
+    if missing:
+        print(f"NOT IN GRAPH, no cached vector for one encoder: {len(missing)} ({', '.join(missing[:5])})",
+              file=sys.stderr)
+    ids = sorted(have)
+    vectors = {}
+    for m, (mids, mat, _) in loaded.items():
+        pos = {x: i for i, x in enumerate(mids)}
+        vectors[m] = mat[[pos[x] for x in ids]] if ids else np.zeros((0, 0))
+    curator, problems = read_curator_edges(args.curator_edges, set(ids))
+    for reason in sorted(problems):
+        print(f"curator edges: {reason}: {len(problems[reason])} ({', '.join(problems[reason][:5])})",
+              file=sys.stderr)
+    graph = build_graph(recs, vectors, ids, cfgs, root, args.manifest, args.k, curator, args.seed)
+    out = Path(args.out)
+    if not out.is_absolute():
+        out = root / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(graph, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    n_model = sum(e["source"] == "model" for e in graph["edges"])
+    print(f"wrote {out}: nodes={len(graph['nodes'])} model_edges={n_model} curator_edges={len(curator)} "
+          f"projection={graph['projection']['algorithm']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
