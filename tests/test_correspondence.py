@@ -207,3 +207,18 @@ def test_border_ring_and_invalid_patches_never_match():
     c = np.ones((6, 8))
     c[3, 3] = 0.0
     assert mutual_matches(f, f, (128, 96), (128, 96), None, valid_patches(c, 0.5, 0)).n_mutual == 47
+
+
+def test_midframe_of_a_known_translation_is_the_image_moved_half_way():
+    """B is A moved by (16, 8); with the true matches, t=0.5 shows A moved by (8, 4) without a double image."""
+    w, h, (dx, dy) = 320, 240, (16, 8)
+    ca, _ = letterbox(synthetic(w, h, 5), w, h)
+    cb = np.roll(ca, (dy, dx), axis=(0, 1))
+    pa, pb, s = known_matches(w, h, (dx, dy), margin=24, spacing=8)
+    mid, _ = warp_frame(ca, cb, pa, pb, s, 0.5, WarpParams(sigma=20.0))
+    expect = np.roll(ca, (dy // 2, dx // 2), axis=(0, 1))
+    inner = (slice(60, h - 60), slice(60, w - 60))
+    err_warp = np.abs(mid[inner].astype(int) - expect[inner].astype(int)).mean()
+    err_fade = np.abs(crossfade_frame(ca, cb, 0.5)[inner].astype(int) - expect[inner].astype(int)).mean()
+    assert err_warp < 2.0, f"warp mid-frame off by {err_warp:.2f} grey levels on average"
+    assert err_fade > 4 * err_warp + 2.0  # the crossfade's double image is far from it
