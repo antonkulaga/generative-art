@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The baseline passage and the inspection sheets: `python -m generative_art.transitions crossfade|sheet|compare`.
+  A crossfade's first and last frames are the two images exactly, padded to the clip's size and never cropped; a
+  sheet shows evenly spaced frames with its evidence label; `compare` puts a baseline above a generated clip.
 - `data/MANIFEST.jsonl`, first 21 records ready to process: 15 frames from two Sound & Vision newsreels labelled
   free of known copyright restrictions, 6 public-domain calligrams and pattern poems from Wikimedia Commons. Links
   and rights only; the media stay under the ignored `data/media/`. The shortlist is still being inspected.

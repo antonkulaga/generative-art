@@ -132,6 +132,13 @@ No code existed when this file was written. Python, managed by `uv`: `uv sync`, 
 `uv run python -m generative_art...`; never `uv pip install`, never the system Python. The seat that adds an entry
 point lists it here, with what it does, in the same commit. Every entry point is listed here with what it does.
 
+- `uv run python -m generative_art.transitions crossfade A B --out-dir D --num-frames N --fps F --height H --width W`:
+  the labelled baseline passage between two images, padded and never cropped; frames, `clip.mp4` and `run.json`.
+- `uv run python -m generative_art.transitions sheet CLIP_OR_FRAMEDIR --out sheet.png --count 8 --label "..."`: a
+  contact sheet of evenly spaced frames, first and last included; the label opens with one of the four evidence labels.
+- `uv run python -m generative_art.transitions compare --baseline DIR --generated DIR --out sheet.png`: the baseline
+  above a generated clip at the same positions, each row labelled.
+
 **Run the commands yourself** rather than telling the person to run them, except where a command
 needs an interactive terminal: then hand over the exact line.
 
