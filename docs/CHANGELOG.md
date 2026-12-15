@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Narration for the demo videos: Qwen3-TTS 1.7B CustomVoice (Apache-2.0, a stock voice, no cloning) on one 11 GB
+  card, from the pitch scripts or plain text files, each WAV checked for length, pauses and clipping.
 - Ten rich public-domain paintings, prints and manuscript pages join the manifest (87 records, 73 ready) as
   starting images for the world model, on the maintainer's word; the shortlist ranks them.
 - The correspondence warp is attached as a computed passage to the presenter's two other pairs as well. Between the

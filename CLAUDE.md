@@ -147,6 +147,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
   autoencoder N times in a row, chosen passes saved with per-pass PSNR in `run.json`.
 - `experiments/yume_exploration/yume_single.sbatch` (runs `yume_single.py`): one Yume-5B exploration clip from one
   image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. Needs 16 GB or more.
+- `experiments/tts/narrate.sbatch` (runs `narrate.py`): English narration with Qwen3-TTS 1.7B CustomVoice, a stock
+  voice, from the pitch scripts' Spoken line column or from `--text-dir DIR` (`<concept>.txt`); WAVs with duration,
+  pause and clipping checks in `run.json`. Needs `GENART_ROOT` and `GENART_CUDA`; fits one 11 GB card in fp32.
 - `experiments/embedding_comparison/extract.sbatch`: `generative_art.embeddings.extract` on one card, from the
   checkout named by `GENART_CODE`, writing under `GENART_ROOT`.
 - `uv run python -m generative_art.archive.engineering_set`: downloads two public-domain-labelled newsreels and
