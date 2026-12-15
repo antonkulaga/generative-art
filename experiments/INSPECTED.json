@@ -12,6 +12,8 @@
   "ltx-smoke_2080_384x640x33": "sheet made, not looked at frame by frame; a size check",
   "ltx-smoke_2080_bf16-vae16": "looked at: the same green noise; the decoder was still in fp16",
   "ltx-smoke_2080_fp16_r3": "looked at: green noise with a faint ring; cause found later: the decoder in fp16 is broken",
+  "scene-control": "looked at: three frames of the Bruegel walk land on each other as one place, cameras 1 and 5 degrees apart, each step forward; foreground figures doubled where the walk changed them",
+  "scene-unrelated": "looked at: three unrelated paintings merged into one space; Canaletto's campanile stands behind Vermeer's skyline, the two cameras looking almost the same way (7 degrees apart); Bruegel turned 125 degrees away and overlapping Delft's right bank; torn, with holes; skies mostly dropped; the predicted confidence does not flag anything (median 1.0, as in the control). Edges cut by the loader: 81, 91 and 94 per cent of each painting kept",
   "tts-voiceovers": "not listened to; durations, pauses and clipping measured; Astra checked the words with an automatic transcript",
   "vae-check_bf16": "numbers only: 24.6 dB after one pass, as fp32",
   "vae-check_fp16": "numbers only: 4.0 dB PSNR after one pass, the decoder in fp16 destroys the image",

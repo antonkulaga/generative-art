@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Several images as one scene (after the sprint, on the maintainer's word): MapAnything given three unrelated paintings,
+  with three frames of one generated walk as the control. The control comes back as one place; the paintings are merged
+  too, the campanile of San Marco standing behind Delft. WorldMirror 2.0 was not run: its licence excludes the EU.
 - A private [MapAnything](https://huggingface.co/facebook/map-anything-apache) comparison shows the three
   unrelated paintings breaking apart as the camera moves. At a 5% depth tolerance, 0.1% of visible pixel
   comparisons matched, against 38.6% for three frames of the winter walk. The screenshot and 12-second

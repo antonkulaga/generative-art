@@ -20,6 +20,7 @@ FAMILIES = [  # (experiment, glob under GENART_ROOT, run id prefix)
     ("keyframe_transitions", "ltx/runs/*/run.json", "ltx-"),
     ("vae_passes", "vae_passes/*/run.json", "vae-"),
     ("yume_exploration", "yume/runs/*/run.json", "yume-"),
+    ("multi_image_scene", "mapanything/runs/*/run.json", "scene-"),
 ]
 NARRATION = [  # narration runs write one run.json per output folder
     ("tts", "outputs/narration/run.json", "tts-pitch-scripts"),

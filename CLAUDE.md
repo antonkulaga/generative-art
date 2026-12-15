@@ -154,6 +154,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `experiments/tts/narrate.sbatch` (runs `narrate.py`): English narration with Qwen3-TTS 1.7B CustomVoice, a stock
   voice, from the pitch scripts' Spoken line column or from `--text-dir DIR` (`<concept>.txt`); WAVs with duration,
   pause and clipping checks in `run.json`. Needs `GENART_ROOT` and `GENART_CUDA`; fits one 11 GB card in fp32.
+- `experiments/multi_image_scene/one_scene.sbatch` (runs `one_scene.py`): several images given to MapAnything (Apache-2.0)
+  as views of one scene; the point cloud, a camera per image, `views.png`, `flight.mp4`. Fits one 11 GB card (5.5 GB).
+  `one_scene.py --redraw DIR` draws again from the saved points, no GPU. The model's loader cuts edges to one size.
 - `experiments/embedding_comparison/extract.sbatch`: `generative_art.embeddings.extract` on one card, from the
   checkout named by `GENART_CODE`, writing under `GENART_ROOT`.
 - `uv run python -m generative_art.archive.engineering_set`: downloads two public-domain-labelled newsreels and
