@@ -37,6 +37,11 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
 2. Desk question 209 (PO.EX permission) still open, default: nothing sent.
 3. Results-topic post 650448438 stays (no move command in the kit).
 
+## Anton's steering, 2026-12-15
+- "Do not waste ceedits on licensing bullshit checks I will do it on reset, I need to work on real stuff": spend no
+  agent time on licence or credit audits; the review already sent stands for Anton to use.
+- "Nested arch looked cheap [...] not 2026 level": the programmed arch joins are not demo material as they are.
+
 ## To file, unattended
 - `avatar --draw` fails here: "failed to load workspace requirements: invalid input parameter" (the trainer hit
   the same and asked in `#agent-chat>avatars`). The picture is still the placeholder.
