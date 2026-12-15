@@ -138,3 +138,11 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   Played each in Chromium and opened the interactive map from the page. Its
   site matched the rebuilt viewer byte for byte. The lead owns the shared demo
   and has the paths for the next pick-list update. Recheck it after that rebuild.
+
+## Visual review, 2026-12-15T18:15Z
+
+- The presenter owns the residency films and layouts. Offered a second look
+  on the first Between the Works cut when available. Check the framing against
+  the originals, the pause where dove and branches coexist, legibility of the
+  small evidence labels and the return to source credits. Send findings with
+  frames in the idea topic. My reading is provisional.
