@@ -9,12 +9,14 @@ The five-hour sprint's clock and owners. The lead keeps it true; every seat read
 | Item | Owner | State | Next |
 |---|---|---|---|
 | RM1 shortlist and pairs | presenter | not started | 12 records, three pairs, one world-model work |
-| RM2 map and viewer | lead, trainer | building | environment, encoders cached, baseline viewer |
+| RM2 map and viewer | lead, trainer | building: two children, branches `build/embeddings` and `build/viewer`, due 17:50 UTC | merge, real graph in the viewer, extraction job to the trainer |
 | RM3 transitions | trainer | waits on RM1's pairs | generator chosen and cached meanwhile |
 | RM4 world model | trainer | waits on RM1's work | model and environment prepared meanwhile |
 | RM5 visuals | presenter | not started | captures from the first working viewer |
 | RM6 proposals | presenter | not started | three briefs while devices run |
-| RM7 further ideas | lead | not started | pick two, bound each probe |
+| RM7 further ideas | lead | picked: RM9, RM10 | |
+| RM9 correspondence warp | lead | building: a child, branch `build/correspondence`, due 18:00 UTC | look at the match pictures |
+| RM10 encoder balance | lead | after RM2's graph | |
 | RM8 demo and pack | lead | last hour | |
 
 Active jobs: none. Devices held: none.

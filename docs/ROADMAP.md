@@ -51,8 +51,23 @@ and a limitations note each; `outputs/review/COMPARISON.md`.
 
 **State:** urgent · **Owner:** lead
 
-Each new idea gets an item of its own, an owner and a bounded first probe; candidates from the brief: a static 3D
-reinterpretation of one work, regional correspondence as a warp guide, a visitor-adjustable encoder balance.
+Two picked (RM9, RM10), the lead's choice; a third only if a seat has a free hour before the fourth. Not picked: a
+static 3D reinterpretation of one work (a second heavy model beside the world model of RM4).
+
+## RM9 — Correspondence warp: matched regions travel between two works
+
+**State:** building · **Owner:** lead (a child agent, branch `build/correspondence`)
+
+A third kind of passage, between the crossfade and the generated clip: dense patch matches of the frozen visual
+encoder guide a geometric warp from A to B. First probe, bounded at one hour: one close and one distant pair, the
+match picture and a contact sheet against the crossfade. "The matches are noise" is a result, shown as it is.
+
+## RM10 — A balance the visitor sets between the two encoders
+
+**State:** urgent, after RM2's graph · **Owner:** lead
+
+A slider between visual resemblance and language-associated meaning that redraws the links; the edges without a
+prepared passage are shown as such. First probe: links recomputed in the browser from the cached similarity tables.
 
 ## RM8 — The demo and the review pack
 
