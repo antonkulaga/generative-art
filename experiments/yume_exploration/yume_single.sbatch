@@ -3,7 +3,7 @@
 # Partition, account, node, time, cpus, mem and --comment are given on the sbatch command line.
 #
 # Required environment (set in the calling shell, then sbatch --export=ALL):
-#   GENART_CUDA     the card index to use (SLURM does not set CUDA_VISIBLE_DEVICES here)
+#   GENART_CUDA     the card index, or a list like 0,1,2,3 for a split run (SLURM does not set CUDA_VISIBLE_DEVICES here)
 #   GENART_ROOT     working root; expects $GENART_ROOT/yume/{vendor,env}
 #   YUME_IMAGE      one input image
 #   YUME_PROMPT     scene text (appended after the camera sentence the demo builds)
@@ -33,6 +33,7 @@ export CUDA_VISIBLE_DEVICES="$GENART_CUDA"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" MKL_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" \
        OPENBLAS_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" POLARS_MAX_THREADS="${SLURM_CPUS_PER_TASK:-1}"
 export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 export TRITON_CACHE_DIR="${TMPDIR:-/tmp}/triton-$SLURM_JOB_ID"
 
 ENV_DIR="$GENART_ROOT/yume/env"
@@ -48,7 +49,7 @@ echo "start $(date -u +%FT%TZ) host=$(hostname) cuda=$CUDA_VISIBLE_DEVICES cpus=
 nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv,noheader || true
 
 # GPU memory sampling across the whole job (the wrapper also records torch's own peak).
-nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader -i "$GENART_CUDA" -l 5 \
+nvidia-smi --query-gpu=timestamp,index,memory.used --format=csv,noheader -i "$GENART_CUDA" -l 5 \
   > "$YUME_OUT/nvidia_smi_memory.csv" 2>/dev/null &
 SMI_PID=$!
 trap 'kill $SMI_PID 2>/dev/null || true' EXIT

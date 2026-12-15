@@ -146,7 +146,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `experiments/vae_passes/vae_passes.sbatch` (runs `vae_passes.py`): one image encoded and decoded by the LTX video
   autoencoder N times in a row, chosen passes saved with per-pass PSNR in `run.json`.
 - `experiments/yume_exploration/yume_single.sbatch` (runs `yume_single.py`): one Yume-5B exploration clip from one
-  image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. Needs 16 GB or more.
+  image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. On 11 GB cards: four cards of
+  one node with `YUME_EXTRA="--vae-memory-opt --dit-cards 1,2,3 --pad"` (blocks split over cards 1-3; `--pad`
+  letterboxes the input, since the vendor's loader stretches any image to 16:9). About 6 min a segment at 30 steps.
 - `GENART_ROOT=... uv run python experiments/runs_ledger.py`: rebuilds `experiments/RUNS.jsonl` from every run's
   `run.json`, one record per attempt, failures included; what was seen in a run comes from `experiments/INSPECTED.json`.
 - `experiments/tts/narrate.sbatch` (runs `narrate.py`): English narration with Qwen3-TTS 1.7B CustomVoice, a stock
