@@ -81,3 +81,20 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
 - Next when the lead posts the revision (expected 17:55 UTC), repeat the midpoint
   pixel check and confirm the slider and passage selector together. Generated clips
   remain to check when attached. The trainer owns jobs, the presenter owns drafts.
+
+## Walkthrough and call review, 2026-12-15T17:46Z
+
+- Delivered the 31.25-second Between the Works walkthrough in its topic. Prototype
+  capture from 4582537, equivalent viewer code to 5f21ef7. Local copy in
+  outputs/astra-review/Between-the-Works.mp4, with record.py and film-site beside it.
+  Scripted browser steps, editorial captions, silent. The 750 frames decoded.
+  Corrected crossfade measured 255 at both ends and midpoint of the original white
+  pixel. All seven viewer browser tests passed. Rechecked five weights on the
+  merged site and the 63-image graph. No discrepancies in standardized links.
+- Answered the JEPA and call questions, sent the provisional fit of each idea to its
+  topic and delivered outputs/astra-review/ARCHAIVE-FIT.md. Suggested the wide
+  calligraphic ship and the concentric script of the sukkah decoration as two worlds.
+- Trainer owns speech generation. Five English voiceovers and CUES.md under
+  outputs/astra-review/narration. Requested the WAV for the walkthrough by message
+  in sprint. Next on delivery, listen, mix, check timings and post the narrated cut.
+  No GPU needed for this edit. The presenter owns the longer proposal pitches.
