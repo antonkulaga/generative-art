@@ -133,3 +133,10 @@ remain a separate test of what the model invents.
 The maintainer clarified, "Organizations can be switched" and "What metters is credits, not organization".
 Check the five-hour, weekly and model-specific limits together. Matching the active organisation alone
 can select an exhausted model allowance. Verify availability in the affected session after switching.
+
+## D15 — Keep the arch experiments out of the selected screening (2026-12-15)
+
+The maintainer said, "Nested arch looked cheap (if you meant going to tower of babylon), not 2026 level".
+The ending now compares an original painting to a generated walk, then shows the steerable passage. It preserves
+a choice of direction where a fixed move through a traced opening had dictated the route. Both earlier cuts stay
+in the private experiment record.

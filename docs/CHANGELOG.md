@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The private one-minute edit ends with the generated walk beside the winter painting and a turn in Elsewhere.
+  The gallery and results index leave out both arch studies. Elsewhere identifies the cropped archival views at
+  rest and the programmed passage in motion. All nine checksums match the expanded main manifest.
+
 - Ten walkable public-domain paintings and prints join the manifest (97 records, 83 ready) as world-model
   starting images, after the first page-based picks stayed flat.
 - The final scheduler check covers 41 project jobs plus five probes, all ended. The run ledger includes the Babel

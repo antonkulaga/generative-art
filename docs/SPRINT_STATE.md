@@ -11,8 +11,8 @@ The lead retains the push grant. Confirm handback in the sprint topic before swi
 
 | Item | Owner | State | Next |
 |---|---|---|---|
-| RM1 shortlist and pairs | presenter | 87 records, 73 ready, three pairs | Nine paintings checked across the two manifests for Elsewhere |
-| RM2 map and viewer | lead | 73 images and 472 stored links, six prepared passages | Exhibition preview from build/exhibition tested separately. Lead lands it on return |
+| RM1 shortlist and pairs | presenter | 97 records, 83 ready, three pairs | The map uses the original 73. All nine walk sources verified against the merged manifest |
+| RM2 map and viewer | lead | 73 images and 472 stored links, six prepared passages | Exhibition merged at 83edf33 |
 | RM3 transitions | trainer | Seed 43 kept for the calligram. Both other pairs cut | Keep the failures labelled |
 | RM4 world model | trainer | All four walks inspected. Babel and Piranesi finished by 18:38:08 UTC | 41 job records reconciled and reviewed, all released |
 | RM5 visuals | Astra covering presenter | Five six-frame storyboards with source comparisons and credits in outputs/review/studies | Listening still pending |
@@ -20,8 +20,8 @@ The lead retains the push grant. Confirm handback in the sprint topic before swi
 | RM9 correspondence warp | lead | Three computed passages in the viewer | |
 | RM10 encoder balance | lead | Continuous slider | |
 | RM11 JEPA and concept axes | lead | 73-image rerun checked. Date error 89.57 years vs 78.21 for the median | |
-| RM12 world to world | trainer | The Second Arch links two generated walks in code. The two attempts to generate a join both cut | Keep the programmed transitions labelled |
+| RM12 world to world | trainer | Both generated joins cut. The arch studies remain in the idea topic | Elsewhere replaces them in the selection |
 | RM13 prior art | lead | Survey in outputs/research/PRIOR_ART.md. Astra checked three primary records and answered in general chat | |
-| RM8 demo and pack | Astra covering lead | One-minute screening edit, nine short films and three sites. Elsewhere tested separately from an extracted ZIP | Verify the final combined archive |
+| RM8 demo and pack | Astra covering lead | One-minute screening edit, eight short films and three sites. Elsewhere tested separately from an extracted ZIP | Verify the final combined archive |
 
 The trainer owns devices. See experiments/GPU_JOBS.jsonl. Each idea has its own topic. Results indexes current films (D12).

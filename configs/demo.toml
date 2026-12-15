@@ -9,7 +9,7 @@ version = 2
 title = "Between the Works"
 intro = """What makes two artworks belong together? Open the map or play a film. The first three projects propose different encounters with an archive. The last two test how the map makes connections.
 
-We wrote the software and ran the models locally using downloadable weights. Our code draws the map, moves fragments of a page and guides the camera through nested paintings. The films label the generated images separately. Narration uses a synthetic voice. The instrumental scores were written in code."""
+We wrote the software and ran the models locally using downloadable weights. Our code draws the map, moves fragments of a page and lets a visitor steer through paintings. The films label the generated images separately. Narration uses a synthetic voice. The instrumental scores were written in code."""
 
 
 [[ideas]]
@@ -132,7 +132,7 @@ missing = "The physical lectern and the artist’s annotations are proposals. Th
 slug = "inside-the-image"
 title = "Inside the Image"
 description = "Walk east until the stones of Piazza San Marco turn to water. Halfway across, turn north. What can you find again by retracing your steps?"
-works_today = "Elsewhere lets you steer among nine paintings. In Three walks, each generated walk plays beside its source. The Second Arch joins two of those walks through traced openings."
+works_today = "Elsewhere lets you steer among nine paintings. In Three walks, each generated walk plays beside its source."
 missing = "The browser bends painted surfaces and can distort architecture. The generated films follow fixed paths. Two attempts to generate a continuous join ended in cuts. The October manuscript stayed flat."
 
   [[ideas.pieces]]
@@ -158,14 +158,6 @@ missing = "The browser bends painted surfaces and can distort architecture. The 
   evidence = "model output"
   caption = "Three walks · 18 s, original score. The source stays on the left. Each generated walk lasts 4.6 seconds with brief holds added. Watch the hunter, the pale margins of Babel and the changing stairs in The Drawbridge."
   source_ids = ["open-bruegel-hunters-in-the-snow", "open-bruegel-tower-of-babel", "open-piranesi-carceri-drawbridge"]
-  wide = true
-
-  [[ideas.pieces]]
-  path = "outputs/astra-review/windows/The-second-arch-sound.mp4"
-  kind = "video"
-  evidence = "concept visualization"
-  caption = "The Second Arch · 18 s, original score. Follow a hunter down the slope. A bridge opens into Babel, and a doorway in the tower leads back to winter. The walks are cropped model outputs. We traced the openings and programmed both joins. The stonework blurs as the camera approaches."
-  source_ids = ["open-bruegel-hunters-in-the-snow", "open-bruegel-tower-of-babel"]
   wide = true
 
   [[ideas.pieces]]
