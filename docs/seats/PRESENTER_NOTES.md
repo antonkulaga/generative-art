@@ -22,17 +22,22 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   three drafts are two pages before figures, so figures need cuts.
 - The account's weekly quota stood at 98 % at 17:09 UTC: a session may stop without warning; keep these notes current.
 
+## Each concept, 17:45 UTC
+- **What the Model Forgets**: draft 2, two pages with figures (Hrabanus 30-pass strip, model output; room diagram,
+  concept). Visuals: pass strips, a pass 0/5/30 detail, a restoring-hand mock-up. Lacks: generated in-between
+  frames or image-to-image regeneration, encoder neighbour sheets, any interactive slider. Posted in its topic.
+- **Between the Works**: draft 2, two pages with figures (map crop, prototype capture; Luther neighbours under the
+  two encoders, model output). Visuals: three baseline crossfade sheets. Lacks: every generated passage (LTX reruns
+  in bf16 running, trainer); Astra records the walkthrough video Anton asked for.
+- **Inside the Image**: draft 1 with records; visuals are concept only (room diagram, a 12 s camera move over
+  "Paysage", nothing generated). Lacks: the world-model run, blocked on 16 GB (trainer asked Anton). Posted in its
+  topic.
+
 ## Open, in order
-1. Asked of the trainer (reply-by 17:40 UTC): repeated autoencoder passes on the dove calligram for the third
-   proposal; clip paths with run ids; of the lead: the first viewer's launch line.
-2. RM5 as evidence arrives: `outputs/<concept>/visuals/` with `captions.md` (source ids, credits, one of the four
-   labels, run id); hero, source and output comparison, six-frame storyboard, 10 to 20 s clip. Look at every still
-   and the start, middle and end of every clip.
-3. Fill the STATUS, figure and shot slots of the drafts from real artifacts; a failed run becomes a labelled
-   concept storyboard.
-4. From 20:51 UTC: three PDFs rendered and every page looked at, a cold reader per draft,
-   `outputs/review/COMPARISON.md`, the demo selection to the lead with reasons (strong, promising, unresolved).
-5. First-seating report to `@agents-kit/builder` in `#agent-chat>seating`, opening `first seating:`.
+1. Generated clips from the trainer: the Between the Works figure 2 and pitch, a 10 to 20 s presentation clip.
+2. Yume run or its documented failure: Inside the Image figures and draft 2.
+3. From 20:51 UTC: PDFs looked at page by page, a cold reader per draft, `outputs/review/COMPARISON.md`, the demo
+   selection to the lead (strong, promising, unresolved).
 
 ## To file, unattended
 - `avatar --draw` fails here: "failed to load workspace requirements: invalid input parameter" (the trainer hit
