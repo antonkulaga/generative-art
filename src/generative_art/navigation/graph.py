@@ -101,3 +101,57 @@ def set_transition(graph: dict, a: str, b: str, transition: dict, method: str | 
     if n == 0:
         raise KeyError(f"no edge {a} -- {b}")
     return n
+
+
+PASSAGE_KINDS = ("computed", "generated")
+
+
+def attach_passage(graph: dict, a: str, b: str, passage: dict) -> int:
+    """Append a prepared passage to every edge (each method's and the curator's) between a and b.
+
+    The edge keeps `transition` as its default (the first passage) and gains `transitions`, the list, which is
+    additive to schema 1. A passage equal to one already there is not added twice. Returns how many edges
+    changed; raises KeyError when the pair has no edge and ValueError for a kind that is not computed/generated.
+    """
+    if passage.get("kind") not in PASSAGE_KINDS:
+        raise ValueError(f"passage kind must be one of {PASSAGE_KINDS}, got {passage.get('kind')!r}")
+    a, b = sorted((a, b))
+    n = 0
+    for e in graph["edges"]:
+        if (e["a"], e["b"]) != (a, b):
+            continue
+        lst = e.get("transitions") or [e.get("transition") or dict(BASELINE_TRANSITION)]
+        if passage not in lst:
+            lst.append(dict(passage))
+        e["transitions"] = lst
+        e["transition"] = lst[0]
+        n += 1
+    if n == 0:
+        raise KeyError(f"no edge {a} -- {b}")
+    return n
+
+
+def prepared_passages(graph: dict) -> dict[tuple[str, str], list[dict]]:
+    """Every computed/generated passage in a graph, by sorted pair, in first-seen order, without duplicates."""
+    out: dict[tuple[str, str], list[dict]] = {}
+    for e in graph.get("edges", []):
+        for t in e.get("transitions") or [e.get("transition") or {}]:
+            if t.get("kind") in PASSAGE_KINDS:
+                lst = out.setdefault(tuple(sorted((e["a"], e["b"]))), [])
+                if t not in lst:
+                    lst.append(t)
+    return out
+
+
+def carry_passages(old: dict, new: dict) -> tuple[int, list[tuple[str, str]]]:
+    """Re-attach the old graph's prepared passages to the new graph. Returns (passages kept, pairs dropped
+    because the new graph has no edge between them)."""
+    kept, dropped = 0, []
+    for (a, b), passages in sorted(prepared_passages(old).items()):
+        try:
+            for p in passages:
+                attach_passage(new, a, b, p)
+                kept += 1
+        except KeyError:
+            dropped.append((a, b))
+    return kept, dropped

@@ -23,6 +23,7 @@
     <div id="legend">
       <span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" class="lg-model"/></svg> <span>proposed by the model (<b id="legend-method"></b>)</span></span>
       <span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" class="lg-curator"/></svg> chosen by the curator</span>
+      <span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" class="lg-prepared"/></svg> passage prepared (computed or generated)</span>
     </div>
     <div id="notice" hidden></div>
     <section id="player" hidden aria-label="Transition player">
@@ -33,6 +34,7 @@
         <video id="layerV" class="layer" muted playsinline preload="auto" hidden></video>
         <div id="seam" hidden></div>
       </div>
+      <div id="passages" role="group" aria-label="Passage" hidden></div>
       <div id="caption" aria-live="polite"></div>
       <div id="controls">
         <button id="close" type="button" title="Back to the map (Esc)">Map</button>

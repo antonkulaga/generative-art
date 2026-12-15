@@ -9,12 +9,10 @@ def _first_passage(page) -> tuple[str, str] | None:
     """A node with at least one passage under the current method, preferring a generated one."""
     return page.evaluate(
         """() => {
-          const G = window.GRAPH, m = window.VIEWER.state.method;
-          const ok = e => e.source === 'curator' || e.method === m;
-          const es = G.edges.filter(ok);
-          const gen = es.find(e => e.transition && e.transition.kind === 'generated');
-          const e = es.find(e => e.transition && e.transition.kind !== 'generated') || gen;
-          return e ? [e.a, e.b] : null;
+          const links = window.VIEWER.links();
+          if (links.length) return links[0];
+          const c = window.GRAPH.edges.find(e => e.source === 'curator');
+          return c ? [c.a, c.b] : null;
         }"""
     )
 
@@ -56,7 +54,7 @@ def capture(site: Path, out: Path, label: str, width: int = 1440, height: int = 
             shot(name)
         frames = out / f"{label}-scrub"
         frames.mkdir(exist_ok=True)
-        page.evaluate(f"window.VIEWER.openPlayer('{a}', '{b}', window.VIEWER.state.edge)")
+        page.evaluate(f"window.VIEWER.select('{a}', true); window.VIEWER.openPair('{a}', '{b}')")
         for k in range(scrub_frames + 1):
             page.evaluate(f"window.VIEWER.setT({k / scrub_frames})")
             page.wait_for_timeout(30)
@@ -66,7 +64,8 @@ def capture(site: Path, out: Path, label: str, width: int = 1440, height: int = 
                        return i < 0 ? null : [window.GRAPH.edges[i].a, window.GRAPH.edges[i].b, i]; }"""
         )
         if gen is not None:
-            page.evaluate(f"window.VIEWER.select('{gen[0]}', true); window.VIEWER.openPlayer('{gen[0]}', '{gen[1]}', {gen[2]})")
+            page.evaluate(f"window.VIEWER.select('{gen[0]}', true); window.VIEWER.openPair('{gen[0]}', '{gen[1]}')")
+            page.evaluate("document.querySelectorAll('#passages button')[1] && document.querySelectorAll('#passages button')[1].click()")
             page.evaluate("window.VIEWER.setT(0.5)")
             page.wait_for_timeout(300)
             shot("player_generated_050")
