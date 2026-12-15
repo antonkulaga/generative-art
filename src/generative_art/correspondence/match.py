@@ -27,13 +27,23 @@ class Encoder:
     device: str
 
 
+def _cached_revision(model_id: str) -> str | None:
+    """Commit hash of the snapshot the local cache serves for config.json (transformers 5 no longer sets it)."""
+    from huggingface_hub import try_to_load_from_cache
+
+    p = try_to_load_from_cache(model_id, "config.json")
+    if isinstance(p, str) and "/snapshots/" in p:
+        return Path(p).parent.name
+    return None
+
+
 def load_encoder(model_id: str = MODEL_ID, device: str = "cpu") -> Encoder:
     """Load the frozen model from the local Hugging Face cache only (no network)."""
     from transformers import AutoModel
 
     model = AutoModel.from_pretrained(model_id, local_files_only=True).to(device).eval()
     cfg = model.config
-    revision = getattr(cfg, "_commit_hash", None) or "unknown"
+    revision = getattr(cfg, "_commit_hash", None) or _cached_revision(model_id) or "unknown"
     return Encoder(
         model=model,
         model_id=model_id,
