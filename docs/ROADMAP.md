@@ -47,6 +47,14 @@ and a limitations note each; `outputs/review/COMPARISON.md`.
 Two picked (RM9, RM10), the lead's choice; a third only if a seat has a free hour before the fourth. Not picked: a
 static 3D reinterpretation of one work (a second heavy model beside the world model of RM4).
 
+## RM12 — Walking from one work's world into another's
+
+**State:** after RM4's first run · **Owner:** trainer
+
+The maintainer: "after you make going into art see if we can have transitions in the worlds between arts". Yume cannot
+be conditioned on a destination image, so a chain: a Yume walk into work A, a first-and-last-frame LTX passage from
+the walk's last frame to work B's original, a Yume walk from B. Each segment keeps its model-output label.
+
 ## RM8 — The demo and the review pack
 
 **State:** urgent, last hour · **Owner:** lead
