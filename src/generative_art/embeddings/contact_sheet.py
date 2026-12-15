@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from generative_art.archive.manifest import read_manifest, usable
+from generative_art.archive.manifest import READY, parse_statuses, read_manifest, usable
 from generative_art.archive.paths import resolve_root
 from generative_art.embeddings.encoders import EncoderConfig, load_vectors
 from generative_art.navigation.build import DEFAULT_CONFIGS
@@ -75,13 +76,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n-anchors", type=int, default=4)
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--root", default=None)
+    ap.add_argument("--statuses", default=READY,
+                    help="permission statuses that may be processed, comma-separated; `null` = unknown "
+                         "(only for the engineering set)")
     ap.add_argument("--dinov3", default=str(DEFAULT_CONFIGS["dinov3"]))
     ap.add_argument("--siglip2", default=str(DEFAULT_CONFIGS["siglip2"]))
     args = ap.parse_args(argv)
 
     root = resolve_root(args.root)
     records, report = read_manifest(args.manifest, root)
-    recs = usable(records, report)
+    recs = usable(records, report, parse_statuses(args.statuses))
+    print(report.exclusion_summary(), file=sys.stderr)
     cfgs = {"dinov3": EncoderConfig.load(args.dinov3), "siglip2": EncoderConfig.load(args.siglip2)}
     loaded = {m: load_vectors(recs, root, c) for m, c in cfgs.items()}
     ids = sorted(set(loaded["dinov3"][0]) & set(loaded["siglip2"][0]))

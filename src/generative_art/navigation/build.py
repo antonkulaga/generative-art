@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from generative_art.archive.manifest import read_manifest, resolve_local, usable
+from generative_art.archive.manifest import READY, parse_statuses, read_manifest, resolve_local, usable
 from generative_art.archive.paths import resolve_root, repo_root_of_package
 from generative_art.embeddings.encoders import EncoderConfig, load_vectors
 from generative_art.navigation.graph import cosine_matrix, mix, model_edges, read_curator_edges
@@ -81,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--curator-edges", default=None)
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--root", default=None)
+    ap.add_argument("--statuses", default=READY,
+                    help="permission statuses that may be processed, comma-separated; `null` = unknown "
+                         "(only for the engineering set)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dinov3", default=str(DEFAULT_CONFIGS["dinov3"]))
     ap.add_argument("--siglip2", default=str(DEFAULT_CONFIGS["siglip2"]))
@@ -89,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     root = resolve_root(args.root)
     records, report = read_manifest(args.manifest, root)
     print(report.summary(), file=sys.stderr)
-    recs = usable(records, report)
+    recs = usable(records, report, parse_statuses(args.statuses))
+    print(report.exclusion_summary(), file=sys.stderr)
     cfgs = {"dinov3": EncoderConfig.load(args.dinov3), "siglip2": EncoderConfig.load(args.siglip2)}
     loaded = {m: load_vectors(recs, root, c) for m, c in cfgs.items()}
     have = set(loaded["dinov3"][0]) & set(loaded["siglip2"][0])
@@ -97,7 +101,12 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print(f"NOT IN GRAPH, no cached vector for one encoder: {len(missing)} ({', '.join(missing[:5])})",
               file=sys.stderr)
+    if missing:
+        print("refusing to build a graph that silently lacks usable records; run extract for both encoders",
+              file=sys.stderr)
+        return 2
     ids = sorted(have)
+    assert ids == sorted(r["id"] for r in recs), "graph node ids differ from the usable set"
     vectors = {}
     for m, (mids, mat, _) in loaded.items():
         pos = {x: i for i, x in enumerate(mids)}
@@ -107,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"curator edges: {reason}: {len(problems[reason])} ({', '.join(problems[reason][:5])})",
               file=sys.stderr)
     graph = build_graph(recs, vectors, ids, cfgs, root, args.manifest, args.k, curator, args.seed)
+    assert [n["id"] for n in graph["nodes"]] == sorted(r["id"] for r in recs)
     out = Path(args.out)
     if not out.is_absolute():
         out = root / out

@@ -16,7 +16,7 @@ import time
 
 from PIL import Image
 
-from generative_art.archive.manifest import read_manifest, resolve_local, usable
+from generative_art.archive.manifest import READY, parse_statuses, read_manifest, resolve_local, usable
 from generative_art.archive.paths import resolve_root
 from generative_art.embeddings.encoders import EmbeddingCache, Encoder, EncoderConfig
 
@@ -27,6 +27,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--encoder", required=True)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--root", default=None)
+    ap.add_argument("--statuses", default=READY,
+                    help="permission statuses that may be processed, comma-separated; `null` = unknown "
+                         "(only for the engineering set)")
     ap.add_argument("--threads", type=int, default=int(os.environ.get("OMP_NUM_THREADS", "4")))
     args = ap.parse_args(argv)
 
@@ -37,7 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = EncoderConfig.load(args.encoder)
     records, report = read_manifest(args.manifest, root)
     print(report.summary(), file=sys.stderr)
-    todo = usable(records, report)
+    todo = usable(records, report, parse_statuses(args.statuses))
+    print(report.exclusion_summary(), file=sys.stderr)
     enc = Encoder(cfg, args.device)
     cache = EmbeddingCache(root, cfg)
     t_load = 0.0
