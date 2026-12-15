@@ -8,14 +8,15 @@
 title = "Between the Works: five ideas from the sprint"
 intro = """Five ideas for an archive of visual poems, calligrams and newsreel frames that a visitor moves through by machine similarity and by passages between works. Each idea shows what runs today and what is still missing; every picture says what kind of evidence it is."""
 
+
 [[ideas]]
 slug = "between-the-works"
 title = "Between the Works"
 description = """One map of archival works, linked in two ways: by machine vision and by a curator's choice. The originals sit at the nodes; the passages between them are computed or made by a model, and labelled as such.
 
 The visitor picks a work, sees the original and where it comes from, chooses a link, and drags through the passage to the next work, forward or back."""
-works_today = "A running viewer with 63 works and 403 links, with a balance between DINOv3 and SigLIP 2; crossfades and computed warps for a few pairs; a 31-second walkthrough."
-missing = "Generated passages. The dashed curator links are the agents' provisional picks, not the artist's."
+works_today = "A running viewer with 63 works and 403 links, with a balance between DINOv3 and SigLIP 2; crossfades and computed warps for a few pairs; one generated passage (LTX-Video 2B, calligram to menorah) in the viewer; a 31-second walkthrough."
+missing = "Generated passages for more than one pair: the generator cuts instead of passing on the two other pairs. The dashed curator links are the agents' provisional picks, not the artist's."
 
   [[ideas.pieces]]
   path = "outputs/review/viewer/round2/balance-050.png"
@@ -55,6 +56,21 @@ missing = "Generated passages. The dashed curator links are the agents' provisio
   kind = "site"
   evidence = "prototype capture"
   caption = "The interactive map itself, copied whole and offline: it opens from the file, and the README gives the line that serves it."
+
+  [[ideas.pieces]]
+  path = "outputs/between-the-works/generated/pair1-s43-compare.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "A generated passage (LTX-Video 2B 0.9.8 distilled, first and last image fixed, seed 43) below the plain crossfade at the same moments. The fountain's arcs fold into a stem and a foot under the dove's head; at the middle both works stand on the page as one figure; the menorah's Hebrew letters come out as dashes (the agents' reading). Top row: crossfade, not model output."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-meiselman2-micrographic-menorah"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/between-the-works/generated/pair1-s43-clip.mp4"
+  kind = "video"
+  evidence = "model output"
+  caption = "The same generated passage as a clip: 49 frames, 2 seconds, 320x512, made on one 11 GB card in about 43 seconds."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-meiselman2-micrographic-menorah"]
 
 [[ideas]]
 slug = "correspondence-warp"
@@ -169,12 +185,20 @@ missing = "The interactive slider through the passes and the 'hand restores the 
   caption = "A still mock-up of the restoring hand: pass 30 (model output) with a disc of the archival input pasted back. Not an implemented effect."
   source_ids = ["open-apollinaire-la-colombe-poignardee"]
 
+  [[ideas.pieces]]
+  path = "outputs/between-the-works/generated/pair2-str08-compare.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "A failed passage, kept: asked to pass from a portrait drawn in minute handwriting to a painted portrait filmed in 1937, the generator writes two lines of invented pseudo-letters across the drawing, then cuts through a black frame. It reads the portrait as text and adds text of no script (the agents' reading). Top row: crossfade, not model output."
+  source_ids = ["open-puchler-luther-portrait", "nisv-a6f87d32-t0049"]
+  wide = true
+
 [[ideas]]
 slug = "inside-the-image"
 title = "Inside the Image"
 description = """One archival visual poem becomes the first frame of a video world model, and the visitor walks into the space the model invents while the original page stays in view beside it. The question: when does an image's own composition become the model's imagined space?"""
-works_today = "The concept, a proposal draft and a labelled storyboard. No model result yet."
-missing = "A first world-model run (Yume-5B) from one image."
+works_today = "The concept, a proposal draft, a labelled storyboard, and a first world-model run (Yume-5B) on a synthetic test image, split over four 11 GB cards."
+missing = "A world-model walk from an archival work (running now: Bruegel, the Très Riches Heures)."
 
   [[ideas.pieces]]
   path = "outputs/inside-the-image/visuals/concept_room.png"
@@ -188,4 +212,11 @@ missing = "A first world-model run (Yume-5B) from one image."
   evidence = "concept visualization"
   caption = "A camera move scripted over Apollinaire's 'Paysage' itself, cropped and enlarged; nothing generated, no model. It stands in for the world-model walk until that runs."
   source_ids = ["open-apollinaire-paysage"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/inside-the-image/model/corridor-test-sheet.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "Yume-5B from one image, one step forward (544x960, 4 steps, 29 frames). The input is a synthetic test drawing, not an archive work: nested frames drawn in line around a black door marked ARCHIVE. The model reads the line drawing as a real corridor, adds a tiled floor and ceiling lights, keeps the door and its word; the drawn lines themselves vanish at once (the agents' reading)."
   wide = true
