@@ -1,0 +1,11 @@
+# SigLIP2 base/16 NaFlex, frozen. Image embedding: get_image_features (pooled head output), L2-normalised.
+name = "siglip2"
+model_id = "google/siglip2-base-patch16-naflex"
+revision = "b53b807d3a2d5e2b3911292f2d69e5341cdc064c"
+
+[preprocessing]
+# The model's own NaFlex processor: RGB, resized so that the patch grid keeps the native aspect ratio within
+# max_num_patches patches of 16x16 (no crop); rescale to [0,1]; normalise with mean/std 0.5; padded patches
+# are masked by the attention mask the processor returns.
+kind = "siglip2_naflex"
+max_num_patches = 256
