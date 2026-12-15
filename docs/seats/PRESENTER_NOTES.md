@@ -22,22 +22,20 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   three drafts are two pages before figures, so figures need cuts.
 - The account's weekly quota stood at 98 % at 17:09 UTC: a session may stop without warning; keep these notes current.
 
-## Each concept, 18:30 UTC (Anton asked for a jury-grade look: films, layout, viewer)
-- **Between the Works**: draft 4 (cold-read fixes), designed two-page PDF; film 60 s
-  `outputs/between-the-works/film/` (posted, chat copy); exhibition-view mockup posted, the lead builds it as a
-  toggle; re-shoot the map shots from it when it lands.
-- **What the Model Forgets**: draft 4, designed PDF; full 31-pass sequences (dove, Hrabanus, October page) at
-  the trainer's run folders `vae_passes/*_1152x768_all/` on the data disk; film being cut by a child (due 19:10 UTC).
-- **Inside the Image**: the Bruegel walk works (hunter and dog turn photographic, valley stays painted): figure
-  `visuals/bruegel_source_walk.png` posted; the October page stayed flat. Draft being rebuilt on the walk (child,
-  18:50 UTC). Anton: sources must be walkable panoramas, not flat pages; a scout fetches them (18:45 UTC).
-- Tools: designed layout `uv run --script outputs/review/layout/render_layout.py [--clean] [CONCEPT...]`; fonts
-  (OFL) in `outputs/review/fonts/` (the machine has no serif); chat uploads are capped at 10 MiB.
+## State at 21:17 UTC (sprint ends 21:51 UTC; Astra owns packaging and the final PDFs since the usage limits)
+- Films done and looked at shot by shot: `outputs/between-the-works/film/`, `outputs/what-the-model-forgets/film/`
+  (each with a chat copy under 10 MiB). Narration not yet listened to by a person.
+- Inside the Image rests on the Bruegel walk (`visuals/bruegel_source_walk.png`); ten walkable works added by the
+  last scout are in `outputs/review/manifest_parts/walkable.jsonl`, NOT yet merged into `data/MANIFEST.jsonl`.
+- Astra's revised PDFs are in `outputs/review/revisions/`; my read-only review (credits for CC BY-SA works, the
+  Hrabanus resolution caveat, the open-source line Anton asked for) went to her at 21:15 UTC.
+- Demo selection sent: Inside the Image strong, Between the Works strong passage / promising whole, Forgets
+  promising, the stitched and nested worlds unresolved.
 
-## Open, in order
-1. Walkable works to the trainer; the Inside the Image film from the walks.
-2. Forgets film; Inside film; re-shoot map shots from the exhibition mode.
-3. From 20:51 UTC: clean PDFs looked at, `outputs/review/COMPARISON.md`, the demo selection to the lead (demo.toml).
+## Open
+1. Merge `walkable.jsonl` into the manifest (validate keys and hashes) and commit, if the lead lands it.
+2. Desk question 209 (PO.EX permission) still open, default: nothing sent.
+3. Results-topic post 650448438 stays (no move command in the kit).
 
 ## To file, unattended
 - `avatar --draw` fails here: "failed to load workspace requirements: invalid input parameter" (the trainer hit
