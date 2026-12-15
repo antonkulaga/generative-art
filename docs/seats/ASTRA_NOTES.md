@@ -303,3 +303,9 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   live in outputs/review/application. The portal showed a login screen.
   No authenticated fields were copied. The published deadline converted to
   00:55 in Bucharest on 15 December, already past when checked.
+- Results request 650531537 answered in 650532400. The single kept post
+  650479139 now attaches all ten current MP4s directly under their titles.
+  Downloaded the ten from that post, compared each byte for byte with the
+  reviewed cut and decoded both tracks. Combined running time 4 min 36 s.
+  Update the same post with the latest-videos key. In outputs/astra-review,
+  latest-videos.md holds the attachments and topic-links.md the discussions.
