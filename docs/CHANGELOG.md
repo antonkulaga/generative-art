@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- The correspondence warp is attached as a computed passage to the presenter's two other pairs as well. Between the
+  portrait drawn in writing and a painted portrait filmed in 1937, 130 patches match and the oval frame travels into
+  the painted one; between the carved head and the spiral snail, 17 match and it is close to a crossfade (the lead's
+  reading of the contact sheets). `navigation.build attach` now takes only `frame_*` files by default: with `*`, a
+  run folder's contact sheet sorted before the frames and became a passage's first frame.
 - The plan: the map and viewer (RM2), the correspondence warp (RM9) and the encoder balance (RM10) are done and leave
   the roadmap; RM11 (JEPA and concept axes) is added on the maintainer's question.
 - Generated passages run on an 11 GB card: LTX-Video 2B 0.9.8 distilled from a first and a last image, with the

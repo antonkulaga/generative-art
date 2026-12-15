@@ -1,7 +1,7 @@
 """Build the navigation graph JSON the viewer reads (schema 1), and attach prepared passages to it.
 
     uv run python -m generative_art.navigation.build attach --graph G --a ID --b ID --kind computed|generated \
-        --frames-dir DIR --label TEXT [--method M] [--model M] [--run-id R] [--frames-glob 'frame_*.png']
+        --frames-dir DIR --label TEXT [--method M] [--model M] [--run-id R] [--frames-glob 'frame_*']
 
 appends a computed or generated passage to every edge of the pair (edge["transitions"], additive to schema 1).
 A rebuild of the graph carries the attached passages over from the existing output file, and says loudly which
@@ -107,7 +107,9 @@ def attach_main(argv: list[str]) -> int:
     ap.add_argument("--b", required=True)
     ap.add_argument("--kind", required=True, choices=("computed", "generated"))
     ap.add_argument("--frames-dir", required=True, type=Path)
-    ap.add_argument("--frames-glob", default="*", help="which files in the folder are frames, e.g. 'frame_*.png'")
+    ap.add_argument("--frames-glob", default="frame_*",
+                    help="which files in the folder are frames (default frame_*: a run folder also holds its contact "
+                         "sheet and match picture, which must not become frames)")
     ap.add_argument("--label", required=True)
     ap.add_argument("--method", default=None, help="the algorithm of a computed passage")
     ap.add_argument("--model", default=None, help="the model of a generated passage, with its revision")

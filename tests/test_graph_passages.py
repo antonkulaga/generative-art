@@ -81,3 +81,19 @@ def test_attach_cli_writes_and_refuses(graph_path: Path, tmp_path: Path, capsys)
                  "--frames-dir", str(d), "--frames-glob", "frame_*.png", "--label", "L", "--run-id", "r1"]) == 0
     got = prepared_passages(json.loads(graph_path.read_text()))[tuple(sorted((a, b)))]
     assert [(t["kind"], t["n_frames"], t["frames_glob"], t["run_id"]) for t in got] == [("computed", 5, "frame_*.png", "r1")]
+
+
+def test_attach_default_takes_only_numbered_frames(graph_path: Path, tmp_path: Path):
+    """A run folder holds its contact sheet and match picture beside the frames; by default only frame_* files are
+    frames ("contact_sheet.png" sorts before "frame_0000.png" and once became the passage's first frame)."""
+    from PIL import Image
+
+    a, b = pair_with_most_edges(json.loads(graph_path.read_text()))
+    d = frames(tmp_path)
+    n = len([p for p in d.iterdir() if p.name.startswith("frame_")])
+    for extra in ("contact_sheet.png", "matches.png"):
+        Image.new("RGB", (4, 4)).save(d / extra)
+    assert main(["attach", "--graph", str(graph_path), "--a", a, "--b", b, "--kind", "computed",
+                 "--frames-dir", str(d), "--label", "L", "--run-id", "r2"]) == 0
+    got = prepared_passages(json.loads(graph_path.read_text()))[tuple(sorted((a, b)))]
+    assert [t["n_frames"] for t in got if t["run_id"] == "r2"] == [n]
