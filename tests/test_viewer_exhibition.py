@@ -158,3 +158,26 @@ def test_study_stays_the_default_and_the_build_flag_opens_exhibition(browser, tm
     assert not page.evaluate("document.body.classList.contains('exhibition')")
     page.click('#modes button[data-mode="exhibition"]')
     assert page.evaluate("document.body.classList.contains('exhibition')")
+
+
+def test_play_runs_there_and_back(browser, tmp_path: Path):
+    """Exhibition's Play runs A to B, rests on B, and returns to A. A first try stopped on B: the reverse's first
+    frame stamp preceded the press, so its step was zero and t=1 read as the end already reached."""
+    site = tmp_path / "site"
+    build_site(make_fixture(tmp_path / "fx"), site)
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    # A frame's timestamp is when the frame began, which can precede the call that asked for it; make that
+    # happen on every frame, as it did on the real site, so the race is not left to the machine's timing.
+    page.add_init_script("""(() => { const raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = cb => raf(() => cb(performance.now() - 50)); })()""")
+    page.goto((site / "index.html").as_uri() + "?mode=exhibition")
+    page.wait_for_function("window.VIEWER !== undefined")
+    a, b, _k, _g = _generated_pair(page)
+    page.evaluate(f"window.VIEWER.select({a!r}, true); window.VIEWER.openPair({a!r}, {b!r})")
+    page.click("#explay")
+    page.wait_for_function("window.VIEWER.state.t === 1", timeout=9000)
+    page.wait_for_function("window.VIEWER.state.t > 0 && window.VIEWER.state.t < 0.9", timeout=5000)
+    page.wait_for_function("window.VIEWER.state.t === 0 && window.VIEWER.state.playing === null", timeout=9000)
+    assert page.locator("#quiet").inner_text() == "Archival original" and errors == []

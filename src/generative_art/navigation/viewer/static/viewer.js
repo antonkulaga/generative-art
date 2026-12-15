@@ -521,8 +521,9 @@
     var dir = state.t >= 1 ? -1 : 1, D = 5000, last = performance.now();
     $("play").textContent = "Pause"; $("explay").textContent = "Pause";
     function step(now) {
-      var t = state.t + dir * (now - last) / D; last = now;
-      if (t >= 1 || t <= 0) {
+      // a frame stamp can precede the press: never step backwards in time, and stop only at the end it runs to
+      var t = state.t + dir * Math.max(0, now - last) / D; last = Math.max(now, last);
+      if ((dir > 0 && t >= 1) || (dir < 0 && t <= 0)) {
         stopPlay(); setT(t >= 1 ? 1 : 0);
         // Exhibition plays there and back: rest on the far original, then return to the first
         if (isEx() && dir === 1) {
