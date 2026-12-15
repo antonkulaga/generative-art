@@ -13,7 +13,14 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   The draft letter is in `outputs/review/manifest_parts/poex_notes.md` section 5.
 - Three concept drafts exist in `outputs/<concept>/` (proposal, ai-statement, pitch-script,
   evidence-and-limitations, brief); a second pass by the same children fills the record slots, due 17:25 UTC.
-- PDF route checked: `uv run --with weasyprint --with markdown` renders a proposal to two A4 pages.
+- Visuals so far (all looked at, captions written): `outputs/between-the-works/visuals/` three baseline crossfades
+  with six-frame sheets (Prototype capture, not generated); `concept_room.png` in the other two concepts' `visuals/`
+  (Concept visualization). The lead's early viewer captures are in `outputs/review/viewer/` and the encoder
+  comparison in `outputs/review/embedding-comparison/`: both on a 16-frame engineering set, to be retaken once the
+  viewer reads the 63 ready records (DINOv3 extraction over them ended 17:15 UTC).
+- PDFs: `uv run --script outputs/review/render_pdf.py CONCEPT...` writes `proposal.pdf` and a PNG per page; all
+  three drafts are two pages before figures, so figures need cuts.
+- The account's weekly quota stood at 98 % at 17:09 UTC: a session may stop without warning; keep these notes current.
 
 ## Open, in order
 1. Asked of the trainer (reply-by 17:40 UTC): repeated autoencoder passes on the dove calligram for the third
