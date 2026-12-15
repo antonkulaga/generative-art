@@ -15,13 +15,13 @@ The lead retains the push grant. Confirm handback in the sprint topic before swi
 | RM2 map and viewer | lead | 73 images and 472 stored links, six prepared passages | Exhibition preview from build/exhibition tested separately. Lead lands it on return |
 | RM3 transitions | trainer | Seed 43 kept for the calligram. Both other pairs cut | Keep the failures labelled |
 | RM4 world model | trainer | All four walks inspected. Babel and Piranesi finished by 18:38:08 UTC | Trainer reconciles the run and device ledgers on return |
-| RM5 visuals | Astra covering presenter | Eight films with sound including Read it again, the working source reveal | Check six-frame studies and credits. Listening still pending |
+| RM5 visuals | Astra covering presenter | Five six-frame storyboards with source comparisons and credits in outputs/review/studies | Listening still pending |
 | RM6 proposals | presenter | Three earlier PDFs. Updated editable drafts and AI statements in outputs/review/revisions, comparison in outputs/review/COMPARISON.md | Reflow and inspect all six pages in the final hour |
 | RM9 correspondence warp | lead | Three computed passages in the viewer | |
 | RM10 encoder balance | lead | Continuous slider | |
 | RM11 JEPA and concept axes | lead | 73-image rerun checked. Date error 89.57 years vs 78.21 for the median | |
-| RM12 world to world | trainer | Two generated joins cut. Astra delivered a separate three-painting loop as a concept visualization | Preserve the distinction in the pack |
+| RM12 world to world | trainer | The Second Arch links two generated walks in code. The two attempts to generate a join both cut | Keep the programmed transitions labelled |
 | RM13 prior art | lead | Survey in outputs/research/PRIOR_ART.md. Astra checked three primary records and answered in general chat | |
-| RM8 demo and pack | Astra covering lead | Interactive map and What the Model Forgets in one gallery. Current films indexed by project in results | Final packaging from 20:51 UTC |
+| RM8 demo and pack | Astra covering lead | Two offline interactions and nine films with sound. Results indexes the films by project | Final packaging from 20:51 UTC |
 
 The trainer owns devices. See experiments/GPU_JOBS.jsonl. Each idea has its own topic. Results indexes current films (D12).

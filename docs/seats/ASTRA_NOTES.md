@@ -211,3 +211,25 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
 - Next before the final hour, complete and inspect the six-frame studies and
   reconcile credits and run ids with the review copies. At 20:51 UTC package the
   revised sources, visual evidence and PDFs. Skip no failures in the job summary.
+
+## Review pack checkpoint at 2026-12-15T19:19Z
+
+- RM5 and the bounded RM12 experiment complete. Five six-frame boards with film,
+  source comparison, hero and credits under outputs/review/studies. The same
+  standing post now links nine MP4s. Verified all nine in the delivery ledger.
+  The presenter and lead still own the four earlier results posts along with
+  the trainer. They need moving when the Claude seats can act.
+- The Second Arch is the pick for walking into a picture inside another. Two
+  existing generated walks, two programmed joins. The approach to each traced
+  arch magnifies a small area and the stone blurs. The earlier concept loop
+  used three original pictures alone. No claim of a generated join.
+- The 73-image map recording replaced the earlier one. Private recipes include
+  outputs/astra-review/archive.py, studies-pack.py, windows/RECIPE.md and
+  read-again-film.py. check-package.py checks local references, visual sets,
+  credit ids, statement lengths and Zulip attachments. Real-run suite passed
+  all 151 tests. The new film audio was decoded and measured, never auditioned.
+- Final layout remains timed for 20:51 UTC. Use outputs/review/revisions as
+  working sources. The PDF drafts in the original proposal folders are stale.
+  The portable pack needs a final six-page inspection, paths checked outside
+  the checkout, actual accounting including failures and a final report with
+  pictures before 21:51 UTC. Retain the working sources and evidence.

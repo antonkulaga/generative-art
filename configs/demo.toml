@@ -34,10 +34,10 @@ missing = "The team chose the dashed routes. The artist has yet to review them. 
   source_ids = ["open-apollinaire-la-colombe-poignardee", "open-meiselman2-micrographic-menorah"]
 
   [[ideas.pieces]]
-  path = "outputs/astra-review/Between-the-Works-narrated.mp4"
+  path = "outputs/astra-review/current/Between-the-Works.mp4"
   kind = "video"
   evidence = "prototype capture"
-  caption = "How to use the archive · 31 s, synthetic narration. This earlier 63-image recording shows how to follow a link, scrub both ways and check the credit."
+  caption = "How to use the archive · 31 s, synthetic narration. Follow a generated passage, reverse through a computed warp and check the credit in the 73-image viewer."
 
   [[ideas.pieces]]
   path = "outputs/astra-review/live-exhibition.png"
@@ -132,7 +132,7 @@ missing = "The physical lectern and the artist’s annotations are proposals. Th
 slug = "inside-the-image"
 title = "Inside the Image"
 description = "Follow the hunter down the hill. Compare his coat to the painting on the left. When does the model start dressing him for a different century?"
-works_today = "Three walks shows separate generated clips beside their sources. One arch further uses a programmed camera to travel between paintings."
+works_today = "Three walks keeps each original beside its generated walk. The Second Arch joins two of those walks with a programmed camera. One arch further uses the paintings alone."
 missing = "The October manuscript stayed flat. Two attempts to generate a continuous journey from one painting to another ended in cuts. Live steering remains a proposal."
 
   [[ideas.pieces]]
@@ -141,6 +141,14 @@ missing = "The October manuscript stayed flat. Two attempts to generate a contin
   evidence = "model output"
   caption = "Three walks · 18 s, original score. The source stays on the left. Each generated walk lasts 4.6 seconds with brief holds added. Watch the hunter, the pale margins of Babel and the changing stairs in The Drawbridge."
   source_ids = ["open-bruegel-hunters-in-the-snow", "open-bruegel-tower-of-babel", "open-piranesi-carceri-drawbridge"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/astra-review/windows/The-second-arch-sound.mp4"
+  kind = "video"
+  evidence = "concept visualization"
+  caption = "The Second Arch · 18 s, original score. Follow a hunter down the slope. A bridge opens into Babel, and a doorway in the tower leads back to winter. The walks are cropped model outputs. We traced the openings and programmed both joins. The stonework blurs as the camera approaches."
+  source_ids = ["open-bruegel-hunters-in-the-snow", "open-bruegel-tower-of-babel"]
   wide = true
 
   [[ideas.pieces]]

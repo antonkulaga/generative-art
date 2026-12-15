@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- The private review now includes a still, a source comparison, a six-frame storyboard, a short film and credits
+  for each of the five ideas. The map walkthrough uses 73 images and shows a generated passage forward and
+  a computed warp backward. The Second Arch joins the winter and tower walks in a loop with two programmed
+  moves through traced openings. The two attempts to generate the joins still cut. No new device jobs.
+
 - What the Model Forgets now opens as a second offline experience in the demo. Visitors can choose among three
   works, scrub through 30 recorded copies of each and reveal the archival input with touch, a pointer or the
   keyboard. The builder checks source eligibility, input hashes, fitted pixels at zero and the full set of PNGs.
