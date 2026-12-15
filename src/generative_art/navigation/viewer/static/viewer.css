@@ -71,7 +71,7 @@ main { display: grid; grid-template-columns: 1fr var(--panel-w); min-height: 0; 
   position: absolute; left: 28px; bottom: 16px; display: flex; gap: 22px; font-size: 12px; color: var(--ink-2);
   background: rgba(22,22,21,.75); padding: 6px 10px; border-radius: 4px;
 }
-#legend span { display: inline-flex; align-items: center; gap: 8px; }
+#legend > span { display: inline-flex; align-items: center; gap: 8px; }
 #legend b { font-weight: 500; color: var(--ink); }
 .lg-model { stroke: var(--model); stroke-width: 1.6; }
 .lg-curator { stroke: var(--curator); stroke-width: 1.8; stroke-dasharray: 5 4; }

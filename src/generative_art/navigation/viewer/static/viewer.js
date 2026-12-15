@@ -36,7 +36,10 @@
     return { x0: pad, y0: pad + 4, w: Math.max(r.width - 2 * pad, 1), h: Math.max(r.height - 2 * pad - 40, 1) };
   }
   function thumbSize(n) {
-    var B = 86, w = n.width, h = n.height;
+    // thumbnails shrink as the archive grows, so a few dozen works do not bury each other
+    var r = $("map").getBoundingClientRect();
+    var B = Math.round(Math.max(38, Math.min(96, 0.42 * Math.sqrt(r.width * r.height / Math.max(nodes.length, 1)))));
+    var w = n.width, h = n.height;
     if (!w || !h) return { w: B, h: B };
     return w >= h ? { w: B, h: Math.round(B * h / w) } : { w: Math.round(B * w / h), h: B };
   }
