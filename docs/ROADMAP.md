@@ -13,13 +13,6 @@ clock is in `docs/SPRINT_STATE.md`. All items are decided; none waits on the mai
 About 12 inspected records with permission status, `data/MANIFEST.jsonl`, `docs/ARCHIVE_SHORTLIST.md`, three
 transition pairs and one work for the world model. Everything else waits on it: done within 45 minutes.
 
-## RM2 — Embeddings, encoder comparison, map and viewer with baseline transitions (loop B)
-
-**State:** urgent · **Owner:** lead (code), trainer (extraction jobs)
-
-Two frozen encoders and one mixture compared on nearest-neighbour contact sheets; a fixed-seed map; a runnable
-viewer with node selection, provenance and a scrubber over labelled crossfades; a screenshot and a recording.
-
 ## RM3 — Endpoint-conditioned generated transitions (loop C)
 
 **State:** urgent, after RM1's pairs · **Owner:** trainer
@@ -54,20 +47,14 @@ and a limitations note each; `outputs/review/COMPARISON.md`.
 Two picked (RM9, RM10), the lead's choice; a third only if a seat has a free hour before the fourth. Not picked: a
 static 3D reinterpretation of one work (a second heavy model beside the world model of RM4).
 
-## RM9 — Correspondence warp: matched regions travel between two works
+## RM11 — JEPA as a third encoder, and axes the visitor can drag
 
-**State:** building · **Owner:** lead (a child agent, branch `build/correspondence`)
+**State:** building · **Owner:** lead (a child agent, branch `build/axes`)
 
-A third kind of passage, between the crossfade and the generated clip: dense patch matches of the frozen visual
-encoder guide a geometric warp from A to B. First probe, bounded at one hour: one close and one distant pair, the
-match picture and a contact sheet against the crossfade. "The matches are noise" is a result, shown as it is.
-
-## RM10 — A balance the visitor sets between the two encoders
-
-**State:** urgent, after RM2's graph · **Owner:** lead
-
-A slider between visual resemblance and language-associated meaning that redraws the links; the edges without a
-prepared passage are shown as such. First probe: links recomputed in the browser from the cached similarity tables.
+The maintainer asked for JEPA, text+image models and disentangled dimensions to play with. First probe, no training:
+I-JEPA beside the two encoders with their agreement measured, text-defined axes in SigLIP 2's shared space, a date
+axis tested on held-out films, and how independent the axes are. A short fine-tune only if the probe shows a gap it
+would close.
 
 ## RM8 — The demo and the review pack
 

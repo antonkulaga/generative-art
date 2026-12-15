@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- The plan: the map and viewer (RM2), the correspondence warp (RM9) and the encoder balance (RM10) are done and leave
+  the roadmap; RM11 (JEPA and concept axes) is added on the maintainer's question.
 - Generated passages run on an 11 GB card: LTX-Video 2B 0.9.8 distilled from a first and a last image, with the
   decoder in bf16 (its fp16 decode is broken, measured). Also the repeated-autoencoder probe for What the Model
   Forgets, the Yume world-model job (it needs a 16 GB card), the embedding job, and `experiments/GPU_JOBS.jsonl`.
