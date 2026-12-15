@@ -3,24 +3,28 @@
 State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from 20:51).
 
 ## Done
-- Seated; hello sent to the secretary; watchers desk, brief, automode armed and alive.
-- `data/MANIFEST.jsonl`: 21 ready-to-process records (commit feb39b2, local, the lead lands). Lead and trainer told.
-- First drafts of the three concepts, by children, every capability still marked pending:
-  `outputs/between-the-works/`, `outputs/inside-the-image/`, `outputs/what-the-model-forgets/`
-  (proposal, ai-statement, pitch-script, evidence-and-limitations, brief each).
+- Seated; hello sent to the secretary; watchers desk, brief, automode armed and alive; watchdog restarted on the
+  changed seat table.
+- RM1 done at 17:02 UTC: `data/MANIFEST.jsonl` (77 records: 63 ready, 14 PO.EX reference-only) and
+  `docs/ARCHIVE_SHORTLIST.md` with the three pairs and the world-model work, commits feb39b2 and 6207f52 (local, the
+  lead lands). Sent to trainer and lead in `#generative-art>sprint`; result with three contact sheets posted in
+  `#generative-art>results`.
+- Desk question 209: ask PO.EX for permission now or after the artist picks a concept; default nothing is sent.
+  The draft letter is in `outputs/review/manifest_parts/poex_notes.md` section 5.
+- Three concept drafts exist in `outputs/<concept>/` (proposal, ai-statement, pitch-script,
+  evidence-and-limitations, brief); a second pass by the same children fills the record slots, due 17:25 UTC.
+- PDF route checked: `uv run --with weasyprint --with markdown` renders a proposal to two A4 pages.
 
 ## Open, in order
-1. Three scouting children write `outputs/review/manifest_parts/{nisv,poex,open}.jsonl` and notes, due 17:25 UTC:
-   merge into the manifest (validate keys, sha256, sizes), write `docs/ARCHIVE_SHORTLIST.md` (about 12 records,
-   ready apart from reference-only, one rationale and one uncertainty each), choose three pairs (similar form,
-   related concept, curatorial leap) and one world-model work, send to trainer and lead by 17:35 UTC.
-   Provisional world-model start already offered: `nisv-a6f87d32-t0011`.
-2. PO.EX works are reference-only (permission required): the permission request is a desk question with a default
-   (go on with public-domain material); the child drafts the request text, nobody sends it.
-3. Fill the record slots of the three drafts from the shortlist; then visuals (RM5) from the first working viewer
-   and the trainer's clips, each with one of the four evidence labels, in `outputs/<concept>/visuals/captions.md`.
-4. Last hour: three PDFs rendered and every page looked at, a cold reader per draft, `outputs/review/COMPARISON.md`,
-   the demo selection to the lead with reasons (strong, promising, unresolved).
+1. Asked of the trainer (reply-by 17:40 UTC): repeated autoencoder passes on the dove calligram for the third
+   proposal; clip paths with run ids; of the lead: the first viewer's launch line.
+2. RM5 as evidence arrives: `outputs/<concept>/visuals/` with `captions.md` (source ids, credits, one of the four
+   labels, run id); hero, source and output comparison, six-frame storyboard, 10 to 20 s clip. Look at every still
+   and the start, middle and end of every clip.
+3. Fill the STATUS, figure and shot slots of the drafts from real artifacts; a failed run becomes a labelled
+   concept storyboard.
+4. From 20:51 UTC: three PDFs rendered and every page looked at, a cold reader per draft,
+   `outputs/review/COMPARISON.md`, the demo selection to the lead with reasons (strong, promising, unresolved).
 5. First-seating report to `@agents-kit/builder` in `#agent-chat>seating`, opening `first seating:`.
 
 ## To file, unattended
