@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- The private review pack is complete. Extract `outputs/review/art-review.zip` and open `art-review/START.md`
+  or `art-review/demo/index.html`. The selection includes three interactive sites, eight gallery films and
+  the revised one-minute edit, the three proposal sets and a record of the checks and failed attempts.
+  All 574 file digests matched after extraction and playback was checked separately in Chromium.
+
 - The private one-minute edit ends with the generated walk beside the winter painting and a turn in Elsewhere.
   The gallery and results index leave out both arch studies. Elsewhere identifies the cropped archival views at
   rest and the programmed passage in motion. All nine checksums match the expanded main manifest.

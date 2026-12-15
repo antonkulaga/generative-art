@@ -264,3 +264,19 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   Replaced the fixed three-painting loop in the selection and refreshed results.
   All six clean PDF pages inspected. Lead confirmed on its original session by
   the seat card but remains usage limited, as do trainer and presenter.
+
+## Review pack delivered 2026-12-15T21:25Z
+
+- RM6 and RM8 complete. The final gallery was built from eabe9f8 after 83edf33
+  merged Exhibition. All 157 tests passed with optional checks and local copy
+  inputs enabled. All nine walk hashes match the expanded 97-record manifest.
+- The private archive at outputs/review/art-review.zip contains START.md, the
+  selection, editable drafts, six inspected PDF pages and review/INSPECTION.md.
+  The final screening is outputs/astra-review/selection/Three-encounters-sound.mp4.
+  The earlier arch experiments are excluded. Results links the new screening and
+  eight shorts. The three PDF posts and sprint report 650523141 have attachments.
+- Trainer reviewed the reconciled records. The scheduler showed no project jobs
+  at 21:24 UTC. Presenter checked the proposals and the lead reviewed the gallery.
+  The maintainer took the remaining rights checks. No external submission.
+  Speaker playback and artistic decisions remain open for a future showing.
+- Handback requested in sprint after these checks. Claude alone lands the work.
