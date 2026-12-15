@@ -7,6 +7,9 @@ Two encoders, each described by a TOML file in `configs/encoders/`:
   mean/std. No centre crop, no padding. Global vector = `pooler_output` (CLS after the final norm), L2-normalised.
 - `siglip2` (google/siglip2-base-patch16-naflex): the model's NaFlex processor, which keeps the native aspect ratio
   within `max_num_patches` patches (no crop). Vector = `get_image_features`, L2-normalised.
+- `ijepa` (facebook/ijepa_vith14_1k): the DINOv3-style long-side resize with patch 14, position embeddings
+  interpolated to the resulting grid (`interpolate_pos_encoding=True`); no crop, no padding. Vector = mean of the
+  final `last_hidden_state` patch tokens (I-JEPA has no CLS token), L2-normalised.
 
 The model is loaded at the pinned `revision`; if it cannot load, `EncoderLoadError` names it. Nothing substitutes
 another model.
@@ -84,6 +87,10 @@ class Encoder:
 
                 self._model = AutoModel.from_pretrained(self.cfg.model_id, revision=self.cfg.revision)
                 self._processor = AutoProcessor.from_pretrained(self.cfg.model_id, revision=self.cfg.revision)
+            elif self.cfg.preprocessing["kind"] == "ijepa_long_side":
+                from transformers import IJepaModel
+
+                self._model = IJepaModel.from_pretrained(self.cfg.model_id, revision=self.cfg.revision)
             else:
                 raise EncoderLoadError(f"unknown preprocessing kind {self.cfg.preprocessing['kind']!r}")
         except EncoderLoadError:
@@ -99,13 +106,15 @@ class Encoder:
         img = img.convert("RGB")
         p = self.cfg.preprocessing
         with torch.inference_mode():
-            if p["kind"] == "dinov3_long_side":
+            if p["kind"] in ("dinov3_long_side", "ijepa_long_side"):
                 size = dinov3_resize_shape(img.width, img.height, p["max_side"], p["patch"])
                 arr = np.asarray(img.resize(size, Image.BICUBIC), dtype=np.float32) / 255.0
                 arr = (arr - np.array(p["mean"], np.float32)) / np.array(p["std"], np.float32)
                 x = torch.from_numpy(arr.transpose(2, 0, 1)).unsqueeze(0).to(self.device)
-                out = self._model(pixel_values=x)
-                v = out.pooler_output
+                if p["kind"] == "dinov3_long_side":
+                    v = self._model(pixel_values=x).pooler_output
+                else:
+                    v = self._model(pixel_values=x, interpolate_pos_encoding=True).last_hidden_state.mean(dim=1)
             else:
                 inputs = self._processor(images=[img], return_tensors="pt", max_num_patches=p["max_num_patches"])
                 inputs = {k: t.to(self.device) for k, t in inputs.items()}
