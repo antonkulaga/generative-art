@@ -412,15 +412,18 @@
     host.hidden = P.length < 2;
     P.forEach(function (tr, j) {
       var btn = document.createElement("button"); btn.type = "button"; btn.dataset.k = j;
-      btn.textContent = passageName(tr);
+      btn.textContent = passageButtonText(tr, P);
       btn.addEventListener("click", function () { setPassage(j); });
       host.appendChild(btn);
     });
     $("endA").textContent = show(A.title) || UNKNOWN; $("endB").textContent = show(B.title) || UNKNOWN;
     $("player").hidden = false;
     $("slider").value = 0;
+    exEnds(A, B);
+    document.body.classList.add("playing");
     setPassage(k || 0, 0);
-    $("slider").focus();
+    (isEx() ? $("expath") : $("slider")).focus();
+    relayout();
   }
   function setPassage(k, t) {
     var P = passagesOf(edges[state.edge]);
@@ -441,7 +444,10 @@
     Array.prototype.forEach.call($("passages").children, function (b) { b.setAttribute("aria-pressed", +b.dataset.k === state.pk ? "true" : "false"); });
     setT(t === undefined ? state.t : t);
   }
-  function closePlayer() { stopPlay(); $("player").hidden = true; state.edge = null; }
+  function closePlayer() {
+    stopPlay(); $("player").hidden = true; state.edge = null;
+    document.body.classList.remove("playing"); setInfo(false); relayout();
+  }
   function transitionLabel(tr) {
     if (tr.label) return tr.label;
     if (tr.kind === "computed") return "Computed passage: " + (show(tr.method) || "method unknown") + ", run " + (show(tr.run_id) || UNKNOWN) + " (not generated)";
@@ -493,6 +499,7 @@
     }
     cap.dataset.state = t === 0 ? "a" : t === 1 ? "b" : "between";
     cap.appendChild(kind); cap.appendChild(txt);
+    exUpdate(t, tr, gen);
     $("slider").value = t;
     $("play").textContent = t >= 1 ? "Reverse" : "Play";
     // arrival: the work at the end you stand on is the selected one
@@ -504,19 +511,147 @@
       select(state.from, false);
     }
   }
-  function stopPlay() { if (state.playing) cancelAnimationFrame(state.playing); state.playing = null; }
+  function stopPlay() {
+    if (state.playing) { if (state.playingTimer) clearTimeout(state.playing); else cancelAnimationFrame(state.playing); }
+    state.playing = null; state.playingTimer = false;
+    if ($("explay")) $("explay").textContent = "Play";
+  }
   function togglePlay() {
     if (state.playing) { stopPlay(); $("play").textContent = state.t >= 1 ? "Reverse" : "Play"; return; }
     var dir = state.t >= 1 ? -1 : 1, D = 5000, last = performance.now();
-    $("play").textContent = "Pause";
+    $("play").textContent = "Pause"; $("explay").textContent = "Pause";
     function step(now) {
       var t = state.t + dir * (now - last) / D; last = now;
-      if (t >= 1 || t <= 0) { stopPlay(); setT(t >= 1 ? 1 : 0); return; }
+      if (t >= 1 || t <= 0) {
+        stopPlay(); setT(t >= 1 ? 1 : 0);
+        // Exhibition plays there and back: rest on the far original, then return to the first
+        if (isEx() && dir === 1) {
+          $("explay").textContent = "Pause";
+          state.playing = setTimeout(function () { state.playing = null; state.playingTimer = false; togglePlay(); }, 1400);
+          state.playingTimer = true;
+        }
+        return;
+      }
       setT(t); $("play").textContent = "Pause";
       state.playing = requestAnimationFrame(step);
     }
     state.playing = requestAnimationFrame(step);
   }
+
+  // ---------- exhibition ----------
+  // The same player, staged: the passage as a sheet between its two originals, the scrubber drawn as the
+  // path between them, one quiet evidence line always visible, the technical label one tap away behind (i).
+  function isEx() { return document.body.classList.contains("exhibition"); }
+  function relayout() { window.dispatchEvent(new Event("resize")); }
+  function shortModel(m) {
+    var s = show(m);
+    if (!s) return "model unknown";
+    return s.split(" ")[0].split("/").pop();
+  }
+  function passageButtonText(tr, P) {
+    if (!isEx()) return passageName(tr);
+    var kind = tr.kind === "computed" || tr.kind === "generated" ? tr.kind : "crossfade";
+    var same = P.filter(function (u) { return (u.kind || "crossfade") === kind; });
+    return same.length > 1 ? kind + " " + (same.indexOf(tr) + 1) : kind;
+  }
+  function relabelPassages() {
+    if (state.edge === null || state.edge === undefined) return;
+    var P = passagesOf(edges[state.edge]);
+    Array.prototype.forEach.call($("passages").children, function (b) { b.textContent = passageButtonText(P[+b.dataset.k], P); });
+  }
+  function exEnds(A, B) {
+    [["exA", A], ["exB", B]].forEach(function (x) {
+      var fig = $(x[0]), n = x[1], im = fig.querySelector("img");
+      if (n.src) { im.src = n.src; im.hidden = false; } else { im.removeAttribute("src"); im.hidden = true; }
+      im.alt = show(n.title) || UNKNOWN;
+      fig.querySelector(".ex-title").textContent = show(n.title) || "Untitled (title unknown)";
+      var who = show(n.creator) || "creator unknown", when = show(n.date_or_version) || "date unknown";
+      fig.querySelector(".ex-meta").textContent = who + ", " + when + " · " + (show(n.rights_label) || "rights unknown");
+    });
+  }
+  function quietLine(t, tr, gen) {
+    if (t === 0 || t === 1) return { cls: "arch", text: "Archival original" };
+    if (!gen) return { cls: "xf", text: "Crossfade, not generated" };
+    if (tr.kind === "computed") return { cls: "comp", text: "Computed passage, not generated" };
+    return { cls: "gen", text: "Generated interpretation: " + shortModel(tr.model) };
+  }
+  function exUpdate(t, tr, gen) {
+    var q = quietLine(t, tr, gen);
+    var el = $("quiet");
+    el.textContent = q.text; el.className = "ex-only q-" + q.cls;
+    var pct = (t * 100).toFixed(2) + "%";
+    $("exfill").style.width = pct; $("exknob").style.left = pct;
+    var path = $("expath");
+    path.setAttribute("aria-valuenow", String(t)); path.setAttribute("aria-valuetext", q.text);
+    path.dataset.t = String(t);
+    $("exA").classList.toggle("here", t === 0); $("exB").classList.toggle("here", t === 1);
+    if (!$("infopanel").hidden) renderInfo();
+  }
+  function renderInfo() {
+    var host = $("infopanel");
+    host.textContent = "";
+    if (state.edge === null || state.edge === undefined) return;
+    var e = edges[state.edge], tr = passagesOf(e)[state.pk || 0], A = byId[state.from], B = byId[state.to];
+    var h = document.createElement("div"); h.className = "info-h"; h.textContent = "Technical label"; host.appendChild(h);
+    var dl = document.createElement("dl");
+    var rows = [["Passage", transitionLabel(tr)]];
+    if (tr.kind === "generated") rows.push(["Model", show(tr.model) || "model unknown"]);
+    if (tr.kind === "computed") rows.push(["Method", show(tr.method) || "method unknown"]);
+    if (tr.kind === "generated" || tr.kind === "computed") {
+      rows.push(["Run", show(tr.run_id) || UNKNOWN]);
+      rows.push(["Frames", state.frames ? String(state.frames.length) : (tr.clip_src ? "one clip" : "none in the site")]);
+    }
+    rows.push(["Link", e.source === "curator" ? "chosen by the curator" : "proposed by the model (" + methodLabel(e.method) + ")"]);
+    rows.push(["Encoder balance", SIM ? balanceLabel(state.alpha) + " (the map's current setting)" : methodLabel(state.method)]);
+    rows.push(["From", credit(A)]);
+    rows.push(["To", credit(B)]);
+    rows.forEach(function (r) {
+      var dt = document.createElement("dt"); dt.textContent = r[0];
+      var dd = document.createElement("dd"); dd.textContent = r[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    host.appendChild(dl);
+    var p = document.createElement("p"); p.className = "info-foot"; p.textContent = $("foot-method").textContent;
+    host.appendChild(p);
+  }
+  function setInfo(open) {
+    $("infopanel").hidden = !open;
+    $("info").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) renderInfo();
+  }
+  function setMode(m) {
+    var ex = m === "exhibition";
+    document.body.classList.toggle("exhibition", ex);
+    Array.prototype.forEach.call($("modes").children, function (b) { b.setAttribute("aria-pressed", b.dataset.mode === (ex ? "exhibition" : "study") ? "true" : "false"); });
+    // the passage choices sit under the path in Exhibition, above the caption in Study
+    if (ex) $("exrow").appendChild($("passages")); else $("player").insertBefore($("passages"), $("caption"));
+    relabelPassages();
+    if (!ex) setInfo(false);
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set("mode", ex ? "exhibition" : "study");
+      window.history.replaceState(null, "", u.toString());
+    } catch (err) { /* file:// may refuse; the mode still changes */ }
+    relayout();
+  }
+  (function wirePath() {
+    var path = $("expath"), drag = false;
+    function at(ev) {
+      var r = path.getBoundingClientRect();
+      var t = (ev.clientX - r.left) / Math.max(r.width, 1);
+      t = Math.max(0, Math.min(1, t));
+      if (t < 0.012) t = 0; else if (t > 0.988) t = 1;  // the ends are easy to land on
+      stopPlay(); setT(t);
+    }
+    path.addEventListener("pointerdown", function (ev) { drag = true; try { path.setPointerCapture(ev.pointerId); } catch (err) {} at(ev); ev.preventDefault(); });
+    path.addEventListener("pointermove", function (ev) { if (drag) at(ev); });
+    path.addEventListener("pointerup", function () { drag = false; });
+    path.addEventListener("pointercancel", function () { drag = false; });
+  })();
+  $("explay").addEventListener("click", togglePlay);
+  $("ex-map").addEventListener("click", closePlayer);
+  $("info").addEventListener("click", function () { setInfo($("infopanel").hidden); });
+  Array.prototype.forEach.call($("modes").children, function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
 
   // ---------- wiring ----------
   $("slider").addEventListener("input", function () { stopPlay(); setT(parseFloat(this.value)); });
@@ -524,7 +659,8 @@
   $("close").addEventListener("click", closePlayer);
   document.addEventListener("keydown", function (ev) {
     if ($("player").hidden) return;
-    if (ev.key === "Escape") { closePlayer(); ev.preventDefault(); }
+    if (ev.key === "Escape") { if (!$("infopanel").hidden) setInfo(false); else closePlayer(); ev.preventDefault(); }
+    else if ((ev.key === "Home" || ev.key === "End") && isEx()) { stopPlay(); setT(ev.key === "End" ? 1 : 0); ev.preventDefault(); }
     else if (ev.key === " ") { togglePlay(); ev.preventDefault(); }
     else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
       if (document.activeElement === $("slider")) return; // the range input moves itself
@@ -542,7 +678,7 @@
       " nearest under alpha\u00b7z(DINOv3) + (1\u2212alpha)\u00b7z(SigLIP 2), z standardising each encoder's off-diagonal cosine similarities, computed in the encoders' own spaces, not on this map."
       : "; links are computed in the encoder's own space, not on this map.") +
     " Model similarity is not evidence of historical influence.";
-  $("foot").textContent = foot +
+  $("foot-method").textContent = foot +
     (nodes.length ? " " + nodes.length + " works, " + fileEdges.length + " links in the file." : " The graph is empty.");
 
   if (!SIM) buildMethods();
@@ -551,6 +687,11 @@
   if (SIM) { buildBalance(); setAlpha(state.alpha); updateNotice(); }
   else if (state.method) setMethod(state.method); else { $("legend-method").textContent = "no method in file"; refreshEdges(); draw(); updateNotice(); }
   renderPanel();
+  // Study is the default; a build with --mode exhibition opens on Exhibition; ?mode= in the URL wins over both
+  var qm = null;
+  try { qm = new URLSearchParams(window.location.search).get("mode"); } catch (err) { qm = null; }
+  if ((qm === "exhibition" || qm === "study") ? qm === "exhibition" : window.VIEWER_MODE === "exhibition") setMode("exhibition");
   window.VIEWER = { state: state, setT: setT, setPassage: setPassage, setAlpha: setAlpha, openPair: openPair,
-    links: function () { return edges.filter(function (e) { return e.source === "model"; }).map(function (e) { return [e.a, e.b]; }); }, select: select, openPlayer: openPlayer, setMethod: setMethod };
+    links: function () { return edges.filter(function (e) { return e.source === "model"; }).map(function (e) { return [e.a, e.b]; }); }, select: select, openPlayer: openPlayer, setMethod: setMethod,
+    setMode: setMode, setInfo: setInfo };
 })();

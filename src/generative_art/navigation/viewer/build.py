@@ -16,6 +16,11 @@ from importlib import resources
 from pathlib import Path
 
 STATIC_FILES = ("index.html", "viewer.css", "viewer.js")
+# OFL fonts, each beside its licence; the site loads them from itself, never from a font service
+FONT_FILES = ("fonts/README.txt",
+              "fonts/ebgaramond/EBGaramond-VF.ttf", "fonts/ebgaramond/OFL.txt",
+              "fonts/sourcesans3/SourceSans3-VF.ttf", "fonts/sourcesans3/OFL.txt")
+MODES = ("study", "exhibition")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 MARKER = ".viewer-site"  # written into every site this module builds; an existing OUT is replaced only if it has one
 
@@ -133,8 +138,10 @@ def _plan(graph: dict, roots: list[Path]) -> list[tuple[Path, str]]:
     return copies
 
 
-def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None) -> dict:
+def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None, mode: str = "study") -> dict:
     """Write the site into ``out_dir``; return a summary. Raises GraphError or FileNotFoundError.
+
+    ``mode`` is the screen the site opens on ("study" or "exhibition"); ``?mode=`` in the URL overrides it.
 
     Everything is checked before anything is written. The site is assembled in a temporary sibling of
     ``out_dir`` and swapped in only on success, so a failed build leaves the previous site intact.
@@ -146,6 +153,8 @@ def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None
     except json.JSONDecodeError as exc:
         raise GraphError(f"{graph_path} is not valid JSON: {exc}") from exc
     validate(graph)
+    if mode not in MODES:
+        raise GraphError(f"mode must be one of {', '.join(MODES)}, got {mode!r}")
 
     out_dir = Path(out_dir)
     media_root = Path(graph["media_root"]) if graph.get("media_root") else graph_path.parent
@@ -180,8 +189,17 @@ def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None
         static = resources.files("generative_art.navigation.viewer") / "static"
         for name in STATIC_FILES:
             (tmp / name).write_bytes((static / name).read_bytes())
+        for rel in FONT_FILES:
+            dest = tmp / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            src = static
+            for part in rel.split("/"):
+                src = src / part
+            dest.write_bytes(src.read_bytes())
         payload = json.dumps(graph, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
         (tmp / "data.js").write_text(f"window.GRAPH = {payload};\n", encoding="utf-8")
+        # the screen the site opens on, apart from the graph payload so data.js stays the graph alone
+        (tmp / "mode.js").write_text(f"window.VIEWER_MODE = {json.dumps(mode)};\n", encoding="utf-8")
         (tmp / MARKER).write_text("built by generative_art.navigation.viewer; replaced whole on rebuild\n")
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -194,4 +212,4 @@ def build_site(graph_path: Path, out_dir: Path, outputs_root: Path | None = None
     tmp.rename(out_dir)
     if old is not None:
         shutil.rmtree(old)
-    return {"out": str(out_dir), "nodes": len(graph["nodes"]), "edges": len(graph["edges"])}
+    return {"out": str(out_dir), "nodes": len(graph["nodes"]), "edges": len(graph["edges"]), "mode": mode}
