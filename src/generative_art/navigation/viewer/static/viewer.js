@@ -7,13 +7,16 @@
   var show = function (v) { return (v === null || v === undefined || v === "") ? null : String(v); };
 
   var nodes = G.nodes || [];
-  var edges = G.edges || [];
+  var fileEdges = G.edges || [];
+  var edges = [];  // the links in view: curator links and the model's links for the current method or balance
+  var SIM = (G.similarity && G.similarity.ids && G.similarity.dinov3 && G.similarity.siglip2) ? G.similarity : null;
   var byId = {};
   nodes.forEach(function (n) { byId[n.id] = n; });
   var methods = Object.keys(G.methods || {});
-  var state = { method: methods[0] || null, sel: null, path: [], pos: {}, edge: null, from: null, to: null, t: 0, playing: null };
+  var state = { alpha: 0.5, method: SIM ? null : (methods[0] || null), sel: null, path: [], pos: {}, edge: null, from: null, to: null, t: 0, playing: null };
 
   function methodLabel(m) {
+    if (m === "balance") return balanceLabel(state.alpha);
     if (!m) return UNKNOWN;
     var lab = { dinov3: "DINOv3", siglip2: "SigLIP 2" }[m];
     if (lab) return lab;
@@ -21,9 +24,67 @@
     return mm ? "mix " + mm[1] : m;
   }
 
+  function balanceLabel(a) {
+    if (a >= 1) return "DINOv3";
+    if (a <= 0) return "SigLIP 2";
+    return "balance " + a.toFixed(2) + " DINOv3 / " + (1 - a).toFixed(2) + " SigLIP 2";
+  }
+
+  // ---------- passages of a pair (union over every file edge of the pair, baseline first) ----------
+  var pairP = {};
+  function pairKey(a, b) { return a < b ? a + "\u0000" + b : b + "\u0000" + a; }
+  fileEdges.forEach(function (e) {
+    var k = pairKey(e.a, e.b), L = pairP[k] || (pairP[k] = [{ kind: "crossfade", label: "Baseline crossfade (not generated)", asset: null }]);
+    var list = (e.transitions && e.transitions.length) ? e.transitions : [e.transition || {}];
+    list.forEach(function (t) {
+      if (t.kind === "crossfade" || !t.kind) return;
+      var j = JSON.stringify(t);
+      if (!L.some(function (u) { return JSON.stringify(u) === j; })) L.push(t);
+    });
+  });
+  function viewEdge(e) {
+    var c = {}; Object.keys(e).forEach(function (k) { c[k] = e[k]; });
+    c.transitions = pairP[pairKey(e.a, e.b)] || [{ kind: "crossfade", label: "Baseline crossfade (not generated)", asset: null }];
+    c.transition = c.transitions[0];
+    return c;
+  }
+
+  // ---------- links for a balance: k nearest by alpha*z(dino) + (1-alpha)*z(siglip) ----------
+  var Z = null;
+  function standardise(M) {
+    var n = M.length, s = 0, s2 = 0, c = 0, i, j;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (i !== j) { s += M[i][j]; s2 += M[i][j] * M[i][j]; c++; }
+    var mu = c ? s / c : 0, sd = c ? Math.sqrt(Math.max(s2 / c - mu * mu, 0)) : 1;
+    if (!(sd > 0)) sd = 1;
+    return M.map(function (row) { return row.map(function (v) { return (v - mu) / sd; }); });
+  }
+  function balanceLinks(alpha) {
+    if (!Z) Z = { d: standardise(SIM.dinov3), s: standardise(SIM.siglip2) };
+    var ids = SIM.ids, n = ids.length, k = SIM.k || 3, out = {};
+    for (var i = 0; i < n; i++) {
+      var cand = [];
+      for (var j = 0; j < n; j++) if (j !== i) cand.push({ j: j, v: alpha * Z.d[i][j] + (1 - alpha) * Z.s[i][j] });
+      cand.sort(function (p, q) { return (q.v - p.v) || (ids[p.j] < ids[q.j] ? -1 : ids[p.j] > ids[q.j] ? 1 : 0); });
+      cand.slice(0, k).forEach(function (c) {
+        var a = ids[i] < ids[c.j] ? ids[i] : ids[c.j], b = ids[i] < ids[c.j] ? ids[c.j] : ids[i];
+        out[a + "\u0000" + b] = { a: a, b: b, source: "model", method: "balance", alpha: alpha, score: c.v, note: null };
+      });
+    }
+    return Object.keys(out).sort().map(function (key) { return out[key]; });
+  }
+  function refreshEdges() {
+    var cur = fileEdges.filter(function (e) { return e.source === "curator"; });
+    var model = SIM ? balanceLinks(state.alpha) : fileEdges.filter(function (e) { return e.source === "model" && e.method === state.method; });
+    edges = cur.concat(model).map(viewEdge);
+  }
+
   // ---------- layout ----------
   var noLayout = [];
   function target(n) {
+    if (SIM) {
+      var D = n.layouts && n.layouts.dinov3, S = n.layouts && n.layouts.siglip2;
+      if (D && S) return { x: state.alpha * D[0] + (1 - state.alpha) * S[0], y: state.alpha * D[1] + (1 - state.alpha) * S[1] };
+    }
     var L = n.layouts && state.method && n.layouts[state.method];
     if (L && L.length === 2 && isFinite(L[0]) && isFinite(L[1])) return { x: +L[0], y: +L[1] };
     if (noLayout.indexOf(n.id) < 0) noLayout.push(n.id);
@@ -118,7 +179,7 @@
   function visibleEdges() {
     var out = [];
     edges.forEach(function (e, i) {
-      if (e.source === "curator" || (e.source === "model" && e.method === state.method)) out.push(i);
+      out.push(i);
     });
     return out;
   }
@@ -154,8 +215,9 @@
     $("map").classList.toggle("has-sel", !!state.sel);
   }
   var anim = null;
-  function animateTo() {
-    var start = {}, goal = {}, t0 = performance.now(), D = 750;
+  function animateTo(D) {
+    var start = {}, goal = {}, t0 = performance.now();
+    D = D || 750;
     var T = targets();
     nodes.forEach(function (n) { start[n.id] = state.pos[n.id] || T[n.id]; goal[n.id] = T[n.id]; });
     if (anim) cancelAnimationFrame(anim);
@@ -183,8 +245,38 @@
     });
     if (!methods.length) host.hidden = true;
   }
+  function buildBalance() {
+    var host = $("methods");
+    host.textContent = ""; host.classList.add("balance"); host.removeAttribute("role");
+    var l = document.createElement("span"); l.className = "bal-end"; l.textContent = "language-associated meaning (SigLIP 2)";
+    var r = document.createElement("span"); r.className = "bal-end"; r.textContent = "visual resemblance (DINOv3)";
+    var input = document.createElement("input");
+    input.type = "range"; input.min = "0"; input.max = "1"; input.step = "0.01"; input.id = "balance";
+    input.setAttribute("list", "balance-snaps"); input.setAttribute("aria-label", "Balance between the two encoders");
+    var dl = document.createElement("datalist"); dl.id = "balance-snaps";
+    [0, 0.5, 1].forEach(function (v) { var o = document.createElement("option"); o.value = v; dl.appendChild(o); });
+    input.addEventListener("input", function () {
+      var v = parseFloat(this.value);
+      [0, 0.5, 1].forEach(function (s) { if (Math.abs(v - s) <= 0.04) v = s; });
+      setAlpha(v, 300);
+    });
+    host.appendChild(l); host.appendChild(input); host.appendChild(dl); host.appendChild(r);
+  }
+  function setAlpha(a, D) {
+    state.alpha = Math.max(0, Math.min(1, a));
+    var input = $("balance"); if (input) input.value = state.alpha;
+    $("legend-method").textContent = balanceLabel(state.alpha);
+    refreshEdges();
+    animateTo(D);
+    if (state.sel) select(state.sel, false);
+  }
   function setMethod(m) {
+    if (SIM) {  // a graph with similarity tables: the named methods are points on the balance
+      var al = (G.methods && G.methods[m] && typeof G.methods[m].alpha === "number") ? G.methods[m].alpha : 0.5;
+      setAlpha(al); return;
+    }
     state.method = m;
+    refreshEdges();
     Array.prototype.forEach.call($("methods").children, function (b) { b.setAttribute("aria-checked", b.dataset.method === m ? "true" : "false"); });
     $("legend-method").textContent = methodLabel(m);
     animateTo();
@@ -193,10 +285,10 @@
   }
   function updateNotice() {
     var el = $("notice");
-    var missing = nodes.filter(function (n) { return !(n.layouts && n.layouts[state.method]); });
+    var missing = nodes.filter(function (n) { return SIM ? !(n.layouts && n.layouts.dinov3 && n.layouts.siglip2) : !(n.layouts && n.layouts[state.method]); });
     if (missing.length) {
       el.hidden = false;
-      el.textContent = missing.length + " of " + nodes.length + " works have no position for " + methodLabel(state.method) + " in the graph file; they are placed on a ring, not by similarity.";
+      el.textContent = missing.length + " of " + nodes.length + " works have no position for " + (SIM ? "both encoders" : methodLabel(state.method)) + " in the graph file; they are placed on a ring, not by similarity.";
     } else { el.hidden = true; }
   }
 
@@ -205,7 +297,6 @@
     var out = [];
     edges.forEach(function (e, i) {
       if (e.a !== id && e.b !== id) return;
-      if (e.source === "model" && e.method !== state.method) return;
       out.push({ i: i, other: e.a === id ? e.b : e.a, e: e });
     });
     out.sort(function (p, q) {
@@ -253,7 +344,7 @@
     });
     var ol = $("dests"); ol.textContent = "";
     var nb = neighbours(n.id);
-    if (!nb.length) { var li0 = document.createElement("li"); li0.className = "none"; li0.textContent = "No passage from this work under " + methodLabel(state.method) + "."; ol.appendChild(li0); }
+    if (!nb.length) { var li0 = document.createElement("li"); li0.className = "none"; li0.textContent = "No passage from this work under " + (SIM ? balanceLabel(state.alpha) : methodLabel(state.method)) + "."; ol.appendChild(li0); }
     nb.forEach(function (x) {
       var o = byId[x.other];
       var li = document.createElement("li");
@@ -273,7 +364,8 @@
       }
       mid.appendChild(t); mid.appendChild(s);
       var sc = document.createElement("span"); sc.className = "d-score";
-      sc.textContent = typeof x.e.score === "number" ? x.e.score.toFixed(3) : "";
+      sc.textContent = typeof x.e.score === "number" ? (x.e.method === "balance" ? "z " + x.e.score.toFixed(2) : x.e.score.toFixed(3)) : "";
+      if (x.e.method === "balance") sc.title = "standardised mixture score, not a cosine";
       b.appendChild(th); b.appendChild(mid); b.appendChild(sc);
       b.addEventListener("click", function () { openPlayer(n.id, o.id, x.i); });
       li.appendChild(b); ol.appendChild(li);
@@ -299,6 +391,15 @@
     if (tr.kind === "computed") return "Computed" + (tr.method ? ": " + tr.method : "");
     if (tr.kind === "generated") return "Generated" + (tr.model ? ": " + tr.model : "");
     return "Crossfade";
+  }
+  function openPair(a, b, k) {
+    var i = edges.findIndex(function (e) { return pairKey(e.a, e.b) === pairKey(a, b); });
+    if (i < 0) {  // the pair is not linked under the current balance: open its file edge
+      var fe = fileEdges.filter(function (e) { return pairKey(e.a, e.b) === pairKey(a, b); })[0];
+      if (!fe) throw new Error("no edge between " + a + " and " + b);
+      edges.push(viewEdge(fe)); i = edges.length - 1;
+    }
+    openPlayer(a, b, i, k);
   }
   function openPlayer(a, b, i, k) {
     var e = edges[i];
@@ -433,14 +534,20 @@
   });
 
   var p = G.projection || {};
-  $("foot").textContent = "The map is a display projection (" + (show(p.algorithm) || "algorithm unknown") + ", seed " + (show(p.seed) || UNKNOWN) +
-    ") of each encoder's embeddings, positions nudged apart for legibility; links are computed in the encoder's own space, not on this map. Model similarity is not evidence of historical influence." +
-    (nodes.length ? " " + nodes.length + " works, " + edges.length + " links." : " The graph is empty.");
+  var foot = "The map is a display projection (" + (show(p.algorithm) || "algorithm unknown") + ", seed " + (show(p.seed) || UNKNOWN) + ") of each encoder's embeddings, positions nudged apart for legibility" +
+    (SIM ? " and, between the ends of the balance, interpolated between the two encoders' layouts (display only). Links: each work's " + (SIM.k || 3) +
+      " nearest under alpha\u00b7z(DINOv3) + (1\u2212alpha)\u00b7z(SigLIP 2), z standardising each encoder's off-diagonal cosine similarities, computed in the encoders' own spaces, not on this map."
+      : "; links are computed in the encoder's own space, not on this map.") +
+    " Model similarity is not evidence of historical influence.";
+  $("foot").textContent = foot +
+    (nodes.length ? " " + nodes.length + " works, " + fileEdges.length + " links in the file." : " The graph is empty.");
 
-  buildMethods();
+  if (!SIM) buildMethods();
   buildNodes();
   (function () { var T = targets(); nodes.forEach(function (n) { state.pos[n.id] = T[n.id]; }); })();
-  if (state.method) setMethod(state.method); else { $("legend-method").textContent = "no method in file"; draw(); updateNotice(); }
+  if (SIM) { buildBalance(); setAlpha(state.alpha); updateNotice(); }
+  else if (state.method) setMethod(state.method); else { $("legend-method").textContent = "no method in file"; refreshEdges(); draw(); updateNotice(); }
   renderPanel();
-  window.VIEWER = { state: state, setT: setT, setPassage: setPassage, select: select, openPlayer: openPlayer, setMethod: setMethod };
+  window.VIEWER = { state: state, setT: setT, setPassage: setPassage, setAlpha: setAlpha, openPair: openPair,
+    links: function () { return edges.filter(function (e) { return e.source === "model"; }).map(function (e) { return [e.a, e.b]; }); }, select: select, openPlayer: openPlayer, setMethod: setMethod };
 })();

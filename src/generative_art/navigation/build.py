@@ -50,7 +50,8 @@ def build_graph(records: list[dict], vectors: dict[str, np.ndarray], ids: list[s
                 root: Path, manifest: str, k: int = 3, curator: list[dict] | None = None, seed: int = 0) -> dict:
     """Pure assembly from vectors (rows aligned with sorted `ids`)."""
     assert ids == sorted(ids)
-    sims = {"dinov3": cosine_matrix(vectors["dinov3"]), "siglip2": cosine_matrix(vectors["siglip2"])}
+    # rounded once, here: the links, the stored tables and a viewer recomputing links all rank the same numbers
+    sims = {m: np.round(cosine_matrix(vectors[m]), 4) for m in ("dinov3", "siglip2")}
     if ids:
         sims["mix_0.5"] = mix(sims["dinov3"], sims["siglip2"], 0.5)
     else:
@@ -85,6 +86,14 @@ def build_graph(records: list[dict], vectors: dict[str, np.ndarray], ids: list[s
         "projection": {"algorithm": "|".join(sorted(algos)), "seed": seed},
         "nodes": nodes,
         "edges": model_edges(sims, ids, k) + list(curator or []),
+        # the full per-encoder cosine tables over the sorted ids, so a viewer can recompute links for any balance
+        "similarity": {
+            "ids": list(ids),
+            "k": k,
+            "decimals": 4,
+            "dinov3": np.round(sims["dinov3"], 4).tolist(),
+            "siglip2": np.round(sims["siglip2"], 4).tolist(),
+        },
     }
 
 

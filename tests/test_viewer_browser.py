@@ -118,7 +118,7 @@ def test_switching_passages_on_one_pair(browser, tmp_path: Path):
     page.goto((site / "index.html").as_uri())
     page.wait_for_function("window.VIEWER !== undefined")
     i = page.evaluate(f"window.GRAPH.edges.findIndex(x => x.a === {e['a']!r} && x.b === {e['b']!r} && x.method === 'dinov3')")
-    page.evaluate(f"window.VIEWER.select({e['a']!r}, true); window.VIEWER.openPlayer({e['a']!r}, {e['b']!r}, {i})")
+    page.evaluate(f"window.VIEWER.select({e['a']!r}, true); window.VIEWER.openPair({e['a']!r}, {e['b']!r})")
     assert page.locator("#passages button").all_inner_texts() == ["Crossfade", "Computed: warp"]
     assert len(page.evaluate(f"window.GRAPH.edges[{i}].transitions[1].frames")) == 24  # matches.png left out
     page.locator("#passages button").nth(1).click()
@@ -132,3 +132,43 @@ def test_switching_passages_on_one_pair(browser, tmp_path: Path):
     page.evaluate("window.VIEWER.setT(0.5)")
     assert page.locator("#caption").inner_text().lower().startswith("crossfade")
     assert not page.locator("#layerF").is_visible()
+
+
+def test_balance_ends_reproduce_the_builds_single_encoder_links(browser, tmp_path: Path):
+    import json
+
+    import numpy as np
+
+    from generative_art.embeddings.encoders import EncoderConfig
+    from generative_art.navigation.build import build_graph
+    from test_archive_manifest import make_images
+
+    root = tmp_path / "root"
+    recs = make_images(root, 24)
+    ids = sorted(r["id"] for r in recs)
+    rng = np.random.default_rng(7)
+    vectors = {"dinov3": rng.normal(size=(24, 16)), "siglip2": rng.normal(size=(24, 8))}
+    cfg = EncoderConfig("x", "model/x", "rev", {"kind": "t"})
+    curator = [{"a": ids[0], "b": ids[5], "source": "curator", "method": None, "score": None, "note": "t",
+                "transition": {"kind": "crossfade", "label": "Baseline crossfade (not generated)", "asset": None}}]
+    g = build_graph(recs, vectors, ids, {"dinov3": cfg, "siglip2": cfg}, root, "M.jsonl", k=3, curator=curator)
+    assert g["similarity"]["ids"] == ids and len(g["similarity"]["dinov3"]) == 24
+    gp = tmp_path / "graphs" / "g.json"
+    gp.parent.mkdir()
+    gp.write_text(json.dumps(g))
+    site = tmp_path / "site"
+    build_site(gp, site)
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto((site / "index.html").as_uri())
+    page.wait_for_function("window.VIEWER !== undefined")
+    assert page.locator("#balance").is_visible()
+    for alpha, method in ((1, "dinov3"), (0, "siglip2")):
+        page.evaluate(f"window.VIEWER.setAlpha({alpha})")
+        got = {tuple(sorted(p)) for p in page.evaluate("window.VIEWER.links()")}
+        want = {(e["a"], e["b"]) for e in g["edges"] if e["source"] == "model" and e["method"] == method}
+        assert got == want, method
+        assert page.locator("#edges line.curator").count() == 1  # curator links always in view
+    page.evaluate("window.VIEWER.setAlpha(0.5)")
+    mid = {tuple(sorted(p)) for p in page.evaluate("window.VIEWER.links()")}
+    assert mid  # links exist at the middle; which ones is the z-mixture's business
+
