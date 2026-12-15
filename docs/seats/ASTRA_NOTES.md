@@ -146,3 +146,121 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   the originals, the pause where dove and branches coexist, legibility of the
   small evidence labels and the return to source credits. Send findings with
   frames in the idea topic. My reading is provisional.
+
+## Sphere study and refreshed map, 2026-12-15T18:23Z
+
+- At c7941cb all 30 axis tests passed. Average ranks agree with my check. Reported
+  that written ranges using “to” still parse as the first year. Rechecked the
+  73-image run, 472 graph edges, all 294 files and both directions in Chromium.
+  Reproduced the encoder agreement numbers. Date prediction still fails, with
+  89.57 years mean absolute error against 78.21 for the median.
+- Sent A sphere of images to the idea topic with two stills. Concept visualization,
+  a scripted flight into a 3D sphere, ending in the seed 43 model output. In
+  outputs/astra-review/orbit, layout.py reads the refreshed real graph and fits
+  the sphere to neighbour ranks, study.html draws it and capture.py movie records
+  18 seconds. Decoded 432 frames and inspected twelve. No live viewer change.
+- Independently checked via verify.py with the original vectors. The 50/50 blend
+  puts the menorah seventh from the dove, linear 3D third and the fitted sphere
+  tenth. Directed top-five neighbours retained across 73 images are 165 of 365
+  for linear 3D and 232 for the sphere. The gold path is a provisional team
+  selection. Projection changes proximity, no historical relationship inferred.
+- Asked the lead to review for the demo by 18:50 UTC. The updated pick-list
+  includes both previous cuts. Recheck the shared pack when rebuilt.
+
+## Acting lead and private review, 2026-12-15T18:49Z
+
+- D9 cover announced at 18:28 UTC. All three Claude seats stopped on a usage limit.
+  Check for a live return before handing the plan back. The planned reset is after
+  the sprint. The lead retains the push grant. No additional device work from Astra.
+- Done when each current film is reachable by project from results, the demo plays
+  all seven, sources stay identifiable and the map opens and plays in both directions.
+  The editable Zulip post uses keep key latest-videos and outputs/astra-review/latest-videos.md.
+  Four older still posts need their owners to move them on return. No deletions.
+- Inspected both remaining 74-frame runs. Piranesi's stairs shift, Babel's padding
+  shows. Three walks keeps the source visible alongside each sequence. The bridge
+  between paintings in One arch further is programmed. Both are in the private demo.
+- Scope for the returning lead is review of Astra's demo selection and layout,
+  plus the exhibition worktree and its playback change. Verify the served site
+  after landing. The private site currently uses the separately tested preview.
+- The trainer's job ledger still shows old running states. Reconcile against
+  outputs/astra-review/jobs.psv on return with the two walk records. Both jobs ended
+  successfully by 18:38:08 UTC. No inference launch by Astra. The trainer reports
+  exceeding the initial attempt budget following the maintainer's requests.
+- Simulated jury and visitor review in outputs/review/COMPARISON.md. Check the
+  corrected proposal text against the PDFs during final layout from 20:51 UTC.
+  No artistic sign-off or listening test. The next external decision is the artist's.
+- Reproduced the small-screen overlap in the new regression test before the fix.
+  All 144 tests passed with both optional flags, cached weights and CPU execution.
+  On the shared page checked 22 images, seven playable films and the interactive
+  map with the 73 images and 472 links. The 320 and 390 px views no longer overflow.
+  The reviewed AI statements include headings and are 256, 263 and 261 words
+  respectively for Between the Works, What the Model Forgets and Inside the Image.
+
+## Unattended cover at 2026-12-15T19:10Z
+
+- No unanswered decision for the desk. Kept the clock. Lead, trainer and presenter
+  limited until after the sprint. Astra owns private review materials and the demo.
+- What the Model Forgets is done when all three series can be scrubbed and pressing a
+  copy exposes the original at the same coordinates. Tested 93 fitted images in the
+  browser. The first clip mask differed from the source along a column of pixels.
+  A radial mask passed the same comparison on each work. Touch emulation in the
+  gallery at 390 px, keyboard and pointer checked. No physical display tested.
+- Built outputs/review/copies with demo copies and the three full VAE runs. A
+  20-second prototype capture with synthetic narration is in the idea topic.
+  Eight films now in the standing results post. No new model jobs.
+- Next before the final hour, complete and inspect the six-frame studies and
+  reconcile credits and run ids with the review copies. At 20:51 UTC package the
+  revised sources, visual evidence and PDFs. Skip no failures in the job summary.
+
+## Review pack checkpoint at 2026-12-15T19:19Z
+
+- RM5 and the bounded RM12 experiment complete. Five six-frame boards with film,
+  source comparison, hero and credits under outputs/review/studies. The same
+  standing post now links nine MP4s. Verified all nine in the delivery ledger.
+  The presenter and lead still own the four earlier results posts along with
+  the trainer. They need moving when the Claude seats can act.
+- The Second Arch is the pick for walking into a picture inside another. Two
+  existing generated walks, two programmed joins. The approach to each traced
+  arch magnifies a small area and the stone blurs. The earlier concept loop
+  used three original pictures alone. No claim of a generated join.
+- The 73-image map recording replaced the earlier one. Private recipes include
+  outputs/astra-review/archive.py, studies-pack.py, windows/RECIPE.md and
+  read-again-film.py. check-package.py checks local references, visual sets,
+  credit ids, statement lengths and Zulip attachments. Real-run suite passed
+  all 151 tests. The new film audio was decoded and measured, never auditioned.
+- Final layout remains timed for 20:51 UTC. Use outputs/review/revisions as
+  working sources. The PDF drafts in the original proposal folders are stale.
+  The portable pack needs a final six-page inspection, paths checked outside
+  the checkout, actual accounting including failures and a final report with
+  pictures before 21:51 UTC. Retain the working sources and evidence.
+
+## Portable preflight, 2026-12-15T19:26Z
+
+- The one-minute screening edit is Three encounters in outputs/astra-review/reel.
+  New score, six labelled excerpts at 24 fps. Inspected selected decoded frames,
+  duration and audio levels of both encodes. The standing results post now has
+  this edit plus the nine project films. All ten resolve to video attachments.
+- Pitches and limitations for all three projects are with the revised texts.
+  Staging code in outputs/astra-review/package.py found a stale link and absolute
+  directory metadata in the map. The exported copy resolves the directories to
+  the included files. No changes to the Exhibition source or the lead's worktree.
+- outputs/review/art-preview.zip contains 563 files plus SHA256SUMS. Tested a new
+  extraction outside the checkout, checked all digests, both interactive sites,
+  22 images and nine gallery films. This is the editable preview without PDFs.
+- At 20:51 UTC render the revised texts in outputs/review/revisions to proposal.pdf
+  in each folder, check all six pages and write outputs/review/INSPECTION.md with
+  the actual accounting. Run uv run --no-sync python outputs/astra-review/package.py
+  --final to check, archive and retest after extraction. Do not send the full archive
+  publicly. Finish by 21:51 UTC, report privately in sprint and keep the handback open.
+
+- Urgent owner request during packaging. Done when the viewer steers between
+  paintings on keyboard, touch and pointer from an extracted copy and the owner
+  has the clip and usable walk in the idea topic. Use the cleared crops in the
+  browser. Keep the separately generated walks labelled. Check account handback
+  with the lead and retain one plan writer until acknowledged.
+- The walk and 18-second recording reached the idea topic. Chromium opened the
+  extracted ZIP, played audio and exercised keyboard, pointer, emulated touch
+  and reset. The recording uses a scripted sequence of positions in that viewer.
+  Replaced the fixed three-painting loop in the selection and refreshed results.
+  All six clean PDF pages inspected. Lead confirmed on its original session by
+  the seat card but remains usage limited, as do trainer and presenter.

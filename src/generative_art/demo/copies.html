@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the Model Forgets</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#191916; color:#f4efe4; font:clamp(16px,1.3vw,20px)/1.45 system-ui,sans-serif }
+main { width:min(95vw,1460px); margin:auto; min-height:100svh; display:grid;
+       grid-template-columns:52% 43%; gap:4%; align-items:center }
+section { display:grid; place-items:center; min-height:95svh; background:radial-gradient(ellipse,#38372f,transparent 71%) }
+#sheet { width:min(59svh,47vw); aspect-ratio:2/3; position:relative; box-shadow:0 12px 48px #0007;
+         touch-action:none; user-select:none; cursor:crosshair; overflow:hidden }
+#sheet img { display:block; width:100%; height:100%; position:absolute; pointer-events:none }
+#source { visibility:hidden }
+#ring { position:absolute; width:40%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%);
+        border:1px solid #977039; box-shadow:0 0 0 1px #fff9,0 0 24px #0003; pointer-events:none }
+aside { max-width:515px; padding-block:24px }
+small { font:500 13px system-ui; letter-spacing:1.9px; text-transform:uppercase; color:#e4c28e }
+h1 { font:normal clamp(40px,4.7vw,72px)/1.01 Georgia,serif; margin:17px 0 23px; letter-spacing:-.03em }
+p { color:#cdc7bb; margin:0 0 22px }
+header,nav { display:flex; align-items:center; justify-content:space-between; gap:8px }
+input { display:block; width:100%; height:36px; margin:4px 0 8px; accent-color:#e4c28e; cursor:pointer }
+output { font:normal 28px Georgia,serif; white-space:nowrap; font-variant-numeric:tabular-nums }
+nav { margin:22px 0; justify-content:flex-start; flex-wrap:wrap }
+button { min-height:44px; color:inherit; background:#211f19; border:1px solid #696353;
+         border-radius:4px; padding:7px 15px; font:inherit; cursor:pointer }
+button[aria-pressed=true], button:hover { border-color:#e4c28e; color:#e4c28e; background:#322d25 }
+:focus-visible { outline:3px solid #e4c28e; outline-offset:3px }
+footer { padding-top:16px; border-top:1px solid #585347; font-size:15px; line-height:1.5 }
+#title { font:italic 20px/1.2 Georgia,serif; color:#eee8db }
+footer p { margin:7px 0 }
+summary,a { color:#e4c28e; cursor:pointer }
+details { overflow-wrap:anywhere }
+#hint,details { font-size:.88em }
+#evidence { text-align:right; line-height:1.4 }
+#failure { color:#ffb69e; margin:0; overflow-wrap:anywhere }
+@media (max-width:760px), (max-aspect-ratio: 1/1) {
+  main { width:92vw; display:flex; flex-direction:column; gap:0; padding:14px 0; align-items:center }
+  aside { display:contents }
+  h1 { order:-2; font-size:clamp(21px,6.9vw,38px); margin:0 0 10px }
+  h1 br { display:none }
+  section { min-height:0; width:100% }
+  #sheet { width:min(34svh,80vw) }
+  #heading { display:none }
+  #prompt { font-size:15px; margin:12px 0 8px; text-align:center }
+  header,input,footer { width:min(100%,520px) }
+  output { font-size:22px }
+  small { font-size:11px; letter-spacing:1px }
+  #hint { font-size:14px; margin:0; text-align:center }
+  nav { margin:14px 0 }
+  button { padding:6px 12px }
+}
+</style>
+<main>
+<section>
+  <div id="sheet" tabindex="0" role="group" aria-label="Hold Space or press the page to reveal the source. Use arrow keys to move the circle.">
+    <img id="frame" alt=""><img id="source" alt=""><div id="ring" hidden></div>
+  </div>
+</section>
+<aside>
+  <small id="heading">A study in repeated copying</small>
+  <h1>What the <br>Model Forgets</h1>
+  <p id="prompt"></p>
+  <header><output id="count" for="pass"></output><small id="evidence"></small></header>
+  <input id="pass" type="range" min="0" max="30" value="0" aria-label="Number of copies">
+  <p id="failure" role="alert"></p>
+  <p id="hint">Move through the copies. Press the page to reveal the original under your hand.</p>
+  <nav aria-label="Choose a work"></nav>
+  <footer>
+    <small>Archival source</small>
+    <p><span id="title"></span><br><span id="creator"></span></p>
+    <details><summary>Credits and method</summary>
+      <p id="credit"></p><a id="record" target="_blank" rel="noopener">View the archive record</a>
+      <p>Copy zero fits the whole source into the frame with white margins. Each later image is the previous one
+      compressed and rebuilt by the <a href="https://huggingface.co/Lightricks/LTX-Video" target="_blank" rel="noopener">LTX-Video</a>
+      autoencoder. The circle reveals pixels from copy zero. All 30 copies were prepared in advance.</p>
+      <p>Keyboard users can move the slider with arrow keys. Focus the page and hold Space to reveal the source.
+      Use the arrow keys to move the circle.</p>
+      <small id="run"></small>
+    </details>
+  </footer>
+</aside>
+</main>
+<script>
+"use strict";
+const works = __WORKS__;
+const byId = id => document.getElementById(id);
+const sheet = byId("sheet"), slider = byId("pass"), ring = byId("ring"), buttons = [];
+let chosen = 0, shown = 0, request = 0, revealing = false, x = .5, y = .5;
+function evidence() {
+  if (sheet.style.visibility === "hidden") return;
+  byId("evidence").textContent = shown === 0 ? "Archival source" :
+    revealing ? "Model output + archival source" : "Model output";
+}
+function cover() {
+  revealing = false;
+  ring.hidden = true;
+  byId("source").style.visibility = "";
+  evidence();
+}
+const clamp = n => Math.max(0, Math.min(1, n));
+function reveal(u, v) {
+  if (!shown || sheet.getAttribute("aria-busy") === "true") return;
+  x = clamp(u); y = clamp(v); revealing = true;
+  ring.hidden = false;
+  ring.style.left = x * 100 + "%";
+  ring.style.top = y * 100 + "%";
+  const mask = "radial-gradient(circle at " + ring.style.left + " " + ring.style.top +
+               ", black " + sheet.clientWidth * .20 + "px, transparent 0)";
+  byId("source").style.maskImage = mask;
+  byId("source").style.visibility = "visible";
+  evidence();
+}
+function move(e) {
+  const box = sheet.getBoundingClientRect();
+  reveal((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+}
+sheet.onpointerdown = e => {
+  if (e.isPrimary && e.button === 0) { sheet.setPointerCapture(e.pointerId); move(e); }
+};
+sheet.onpointermove = e => { if (sheet.hasPointerCapture(e.pointerId)) move(e); };
+sheet.onpointerup = sheet.onpointercancel = sheet.onlostpointercapture = sheet.onblur = cover;
+window.addEventListener("blur", cover);
+window.addEventListener("resize", cover);
+sheet.onkeydown = e => {
+  if (e.key === " ") { e.preventDefault(); reveal(x,y); }
+  if (e.key === "Escape") cover();
+  if (revealing && e.key.startsWith("Arrow")) {
+    e.preventDefault();
+    reveal(x + .04 * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
+           y + .04 * ((e.key === "ArrowDown") - (e.key === "ArrowUp")));
+  }
+};
+sheet.onkeyup = e => { if (e.key === " ") cover(); };
+
+async function show(index, n) {
+  const token = ++request, work = works[index];
+  chosen = index;
+  cover();
+  slider.value = n;
+  sheet.setAttribute("aria-busy", "true");
+  byId("failure").textContent = "";
+  const load = (id, number) => {
+    const img = new Image();
+    img.id = id;
+    img.src = work.name + "/pass_" + String(number).padStart(4, "0") + ".png";
+    img.alt = id === "source" ? "" : work.title + (number ? ", model output, copy " + number : ", archival source");
+    return img.decode().then(() => img);
+  };
+  try {
+    const [frame, source] = await Promise.all([load("frame", n), load("source", 0)]);
+    if (token !== request) return;
+    byId("frame").replaceWith(frame);
+    byId("source").replaceWith(source);
+    sheet.style.visibility = "";
+    shown = n;
+    byId("count").textContent = String(n).padStart(2, "0") + " / 30";
+    byId("prompt").textContent = work.prompt;
+    for (const key of ["title", "creator"]) byId(key).textContent = work[key];
+    byId("credit").textContent = work.required_credit + " · " + work.rights_label;
+    byId("record").href = work.record_url;
+    byId("run").textContent = "Run · vae-" + work.name;
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+    evidence();
+  } catch {
+    if (token !== request) return;
+    sheet.style.visibility = "hidden";
+    shown = 0;
+    byId("count").textContent = "— / 30";
+    byId("evidence").textContent = "Unavailable";
+    byId("failure").textContent = "Cannot display " + work.label + " at copy " + n + ". Check the source and copy files.";
+  } finally {
+    if (token === request) sheet.setAttribute("aria-busy", "false");
+  }
+}
+works.forEach((work, i) => {
+  const b = document.createElement("button");
+  b.textContent = work.label;
+  b.onclick = () => { x = y = .5; show(i, 0); };
+  buttons.push(b);
+  document.querySelector("nav").append(b);
+});
+slider.oninput = () => show(chosen, slider.valueAsNumber);
+show(0, 0);
+</script>
+</html>

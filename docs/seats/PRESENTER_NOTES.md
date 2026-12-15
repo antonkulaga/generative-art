@@ -22,21 +22,22 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   three drafts are two pages before figures, so figures need cuts.
 - The account's weekly quota stood at 98 % at 17:09 UTC: a session may stop without warning; keep these notes current.
 
-## Each concept, 17:50 UTC
-- **What the Model Forgets**: draft 3, two pages (Hrabanus 30-pass strip; room diagram). Evidence: autoencoder
-  passes, encoder drift (`visuals/encoder_drift/`: DINOv3 keeps the source first, SigLIP 2 re-files it), a
-  restoring-hand mock-up. Challenge now A2 then B2 (Astra's review). Lacks: generated in-between frames on purpose,
-  the map movement, the slider.
-- **Between the Works**: draft 3, two pages (map crop; pair 1 storyboard). One generated passage works (pair 1);
-  pairs 2 and 3 cut (trainer reruns them). `visuals/pair1_presentation.mp4` (14 s). Astra made a 31 s walkthrough
-  over the warp and narration scripts in `outputs/astra-review/`; the trainer makes the speech audio.
-- **Inside the Image**: draft 1; concept only (room diagram, 12 s camera move over "Paysage"). Ten rich works added
-  for the world model (d242d3e): Hunters in the Snow first. Yume waits on a 40 GB card freed by the genomics seats.
+## Each concept, 18:30 UTC (Anton asked for a jury-grade look: films, layout, viewer)
+- **Between the Works**: draft 4 (cold-read fixes), designed two-page PDF; film 60 s
+  `outputs/between-the-works/film/` (posted, chat copy); exhibition-view mockup posted, the lead builds it as a
+  toggle; re-shoot the map shots from it when it lands.
+- **What the Model Forgets**: draft 4, designed PDF; full 31-pass sequences (dove, Hrabanus, October page) at
+  the trainer's run folders `vae_passes/*_1152x768_all/` on the data disk; film being cut by a child (due 19:10 UTC).
+- **Inside the Image**: the Bruegel walk works (hunter and dog turn photographic, valley stays painted): figure
+  `visuals/bruegel_source_walk.png` posted; the October page stayed flat. Draft being rebuilt on the walk (child,
+  18:50 UTC). Anton: sources must be walkable panoramas, not flat pages; a scout fetches them (18:45 UTC).
+- Tools: designed layout `uv run --script outputs/review/layout/render_layout.py [--clean] [CONCEPT...]`; fonts
+  (OFL) in `outputs/review/fonts/` (the machine has no serif); chat uploads are capped at 10 MiB.
 
 ## Open, in order
-1. Yume output or its failure: Inside the Image draft 2, storyboard, figures.
-2. Cold readers on the three drafts; fix contradictions, list the rest for the person.
-3. From 20:51 UTC: PDFs looked at page by page, `outputs/review/COMPARISON.md`, the demo selection to the lead.
+1. Walkable works to the trainer; the Inside the Image film from the walks.
+2. Forgets film; Inside film; re-shoot map shots from the exhibition mode.
+3. From 20:51 UTC: clean PDFs looked at, `outputs/review/COMPARISON.md`, the demo selection to the lead (demo.toml).
 
 ## To file, unattended
 - `avatar --draw` fails here: "failed to load workspace requirements: invalid input parameter" (the trainer hit

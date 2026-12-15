@@ -146,7 +146,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `experiments/vae_passes/vae_passes.sbatch` (runs `vae_passes.py`): one image encoded and decoded by the LTX video
   autoencoder N times in a row, chosen passes saved with per-pass PSNR in `run.json`.
 - `experiments/yume_exploration/yume_single.sbatch` (runs `yume_single.py`): one Yume-5B exploration clip from one
-  image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. Needs 16 GB or more.
+  image and a `MOVE:ROTATION;...` action sequence, by the vendor's single-GPU interface. On 11 GB cards: four cards of
+  one node with `YUME_EXTRA="--vae-memory-opt --dit-cards 1,2,3 --pad"` (blocks split over cards 1-3; `--pad`
+  letterboxes the input, since the vendor's loader stretches any image to 16:9). About 6 min a segment at 30 steps.
 - `GENART_ROOT=... uv run python experiments/runs_ledger.py`: rebuilds `experiments/RUNS.jsonl` from every run's
   `run.json`, one record per attempt, failures included; what was seen in a run comes from `experiments/INSPECTED.json`.
 - `experiments/tts/narrate.sbatch` (runs `narrate.py`): English narration with Qwen3-TTS 1.7B CustomVoice, a stock
@@ -177,8 +179,16 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `uv run python -m generative_art.demo build --config configs/demo.toml --out outputs/demo`, `... capture --out DIR`: the demo
   and review pack from one pick-list of ideas and labelled pieces; refuses with every problem listed (a missing path, an
   unknown evidence label, an empty idea, an output overlapping a source); copies the pieces and the viewer site, writes
-  `index.html` and `README.txt`; capture takes full-page and per-section screenshots.
+  `index.html` and `README.txt`; capture takes full-page and per-section screenshots. The original pick-list format
+  accepts one interactive site. With `version = 2` each site has its own `link_text` and gets its own directory in
+  the order listed (`site/`, `site-2/`, and so on). The private selection expects the prepared Elsewhere site and
+  recording under `outputs/astra-review/compass/`. Its nine source credits draw on the main manifest and the
+  private walkable shortlist. Playback of the walk requires WebGL 2.
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
+- `uv run python -m generative_art.demo copies --runs "$GENART_VAE_RUNS" --out outputs/review/copies` builds
+  the offline What the Model Forgets study before the main demo. Use a fresh output directory.
+  `GENART_VAE_RUNS` names the parent of the three full-resolution run folders. Setting it also enables
+  the browser and input checks on those private runs in `tests/test_demo_copies.py`.
 - `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 
 **Run the commands yourself** rather than telling the person to run them, except where a command
@@ -256,3 +266,5 @@ machine and this project that reading the code does not reveal.
   cherry-pick best stuff for the demo" (DECISIONS D5).
 - This machine's cluster rules (devices, partitions, proxy, caches) are in the person's global instructions and the
   organisation's rigger's inventory, never in this repository: it is public, and names no host.
+- 2026-12-15, the maintainer on recovering a limited session, "Organizations can be switched" and
+  "What metters is credits, not organization". Check all usage windows before switching (DECISIONS D14).

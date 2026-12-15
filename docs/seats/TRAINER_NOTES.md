@@ -50,3 +50,19 @@ State as of 2026-12-15T17:55Z. The sprint stops at 21:51Z; nothing new is launch
 - Technical retries: over the 4 allowed, about 12 short setup runs of 40 s each on the small cards (memory, device
   placement, decoder precision). Said here so it is not hidden.
 - Fine-tuning: 0 of 30 minutes.
+
+## State at 18:26Z (usage limit reached here)
+
+- Running: Yume walks into the Tower of Babel (job 6883323, gpu8) and Piranesi's Carceri (job 6883324, gpu3), padded,
+  30 steps, out in `yume/runs/split4-{babel,piranesi}-544-s30-pad/`. When they end: make a sheet, look at it, post in
+  `#generative-art>inside the image`, add to `INSPECTED.json`, run `experiments/runs_ledger.py`, add the good one to
+  `configs/demo.toml`.
+- Done since 17:55: Yume on four 11 GB cards (commit 1cc1df2); the Bruegel walk (the best world-model clip, in the
+  demo); the October page (stays flat; the vendor stretches inputs, so use `--pad`); the full 30-pass autoencoder runs
+  at 1152x768 for the presenter; eight narration WAVs; a join between worlds (Bruegel end to Babel), which cut with two
+  seeds, so I stopped. The A100 offer was released; no genomics job was stopped.
+- Open: Anton's idea (650472382), a walk into one work, then into a work inside it, nested like a fractal. Not
+  answered yet. A route: Yume walk, last frame, a second work composited in as a picture on a wall, then a walk into
+  it.
+- Budget: past the brief's 12 primary attempts on the maintainer's live requests (walks, joins); say so in the final
+  report.

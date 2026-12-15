@@ -4,6 +4,44 @@ Newest first.
 
 ## Unreleased
 
+- The final scheduler check covers 41 project jobs plus five probes, all ended. The run ledger includes the Babel
+  and Piranesi walks. In the latter the white margins disappear as the camera approaches the stairs. The cross on
+  the Hrabanus page vanishes in the small study, while both strokes remain in the larger interactive sequence.
+  The gallery caption and private drafts now distinguish the two runs.
+
+- Inside the Image now opens with Elsewhere, a steerable browser study of nine paintings, and an 18-second
+  recording. It replaces the fixed three-painting loop in the private selection. The generated films still have
+  fixed paths. The working walk, recording and credits stay outside git under D4.
+- The private review drafts include three two-page PDFs, their editable sources, statements of AI use, one-minute
+  pitches, limitations and a comparison. The Inside the Image draft shows the actual browser passage separately
+  from the proposed room and generated viewpoints. All six pages were inspected.
+
+- A one-minute screening edit brings the five studies together with an original score. The portable preview includes
+  the revised pitches, limits and proposal text. A fresh extraction played both interactive sites with relative paths.
+
+- The private review now includes a still, a source comparison, a six-frame storyboard, a short film and credits
+  for each of the five ideas. The map walkthrough uses 73 images and shows a generated passage forward and
+  a computed warp backward. The Second Arch joins the winter and tower walks in a loop with two programmed
+  moves through traced openings. The two attempts to generate the joins still cut. No new device jobs.
+
+- What the Model Forgets now opens as a second offline experience in the demo. Visitors can choose among three
+  works, scrub through 30 recorded copies of each and reveal the archival input with touch, a pointer or the
+  keyboard. The builder checks source eligibility, input hashes, fitted pixels at zero and the full set of PNGs.
+  The new 20-second recording shows the working gesture. The earlier film still contains the original mock-up.
+
+- Demo pick-lists can opt into version 2 to include multiple interactive sites with separate links and directories.
+  The first map still opens from `site/index.html`. Existing pick-lists keep the single-site limit.
+
+- The private demo opens with the interactive map and presents seven films with sound across five ideas (D12).
+  Three walks pairs archival sources with generated video. The separate loop through painted arches is scripted.
+  Small screens now fit the media and keep linked headings clear of the menu. A Chromium test covers both.
+
+- The private demo explains which steps run in code and which use model weights. Its map has 73 images and 472 stored links.
+  The pick-list uses the Exhibition preview from build/exhibition, two scripted concept visualizations (a sphere and a
+  loop through three painted arches), and a film about repeated autoencoder passes. All media stays in ignored outputs.
+- The shortlist, three endpoint trials, first real world-model walks, warp and encoder balance have left the open plan.
+  The two world-to-world joins cut between images. The separate nested loop demonstrates a scripted route.
+
 - The date axis: a range such as 1910-1915 is no longer read as 1910, and Spearman's rho gives tied years their average
   rank (59 dates hold 19 distinct years). Both found by the co-lead's review; each test fails on the old code. The
   axis still fails as before.

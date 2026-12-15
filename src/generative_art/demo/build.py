@@ -72,13 +72,13 @@ section.idea { padding: 64px 6vw 56px; border-bottom:1px solid var(--line); }
 section.idea h2 { font: 400 32px/1.2 Georgia, "Times New Roman", serif; margin:0 0 6px; }
 section.idea .num { color:var(--dim); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
 .lede { max-width: 46em; color:#d8d3c8; }
-.status { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 40px;
+.status { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px 40px;
   max-width: 70em; margin: 20px 0 36px; }
 .status div { border-left: 2px solid var(--line); padding: 2px 0 2px 16px; }
 .status h3 { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:0 0 4px;
   font-weight:500; }
 .status p { margin:0; font-size:15px; }
-.pieces { display:grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 36px 32px; }
+.pieces { display:grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 36px 32px; }
 figure.piece { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
 figure.piece.wide { grid-column: 1 / -1; }
 .frame { position:relative; background:#0b0b0a; display:flex; align-items:center; justify-content:center; }
@@ -99,6 +99,13 @@ figcaption .meta code { font-family: ui-monospace, "SFMono-Regular", Menlo, Cons
 footer { padding: 40px 6vw 64px; color:var(--dim); font-size:13.5px; }
 footer p { margin: 4px 0; max-width: 70em; }
 footer .disclaimer { color:var(--ink); margin-bottom: 14px; }
+figcaption, footer { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  nav.toc { position: static; gap: 10px 20px; }
+  header.top, section.idea { padding-block: 28px; }
+  header.top h1 { font-size: 32px; }
+  .frame a.siteframe { min-height: 100px; font-size: 20px; }
+}
 """
 
 
@@ -113,7 +120,8 @@ def _piece_html(idea_slug: str, n: int, piece: dict, href: str, poster: str | No
         p = f' poster="{_e(poster)}"' if poster else ""
         media = f'<video controls preload="metadata"{p} src="{_e(href)}"></video>'
     else:
-        media = f'<a class="siteframe" href="{_e(href)}" target="_blank" rel="noopener">open the interactive map</a>'
+        label = piece.get("link_text", "open the interactive map")
+        media = f'<a class="siteframe" href="{_e(href)}" target="_blank" rel="noopener">{_e(label)}</a>'
     meta = []
     if piece.get("run_id"):
         meta.append(f'run <code>{_e(piece["run_id"])}</code>')
@@ -171,7 +179,7 @@ Open the page:
   uv run python -m generative_art.navigation.viewer serve --dir {out} --port 8766
   then visit http://127.0.0.1:8766/
 
-The interactive map (when the configuration has a site piece):
+The first interactive site (subsequent sites use site-2, site-3 and so on):
   uv run python -m generative_art.navigation.viewer serve --dir {out}/site --port 8765
   then visit http://127.0.0.1:8765/
 
@@ -214,13 +222,16 @@ def build(config_path: Path, out: Path, root: Path) -> dict:
     hrefs: dict[tuple[str, int], tuple[str, str | None]] = {}
     notes: list[str] = []
     copied = 0
+    sites = 0
     for idea in cfg["ideas"]:
         slug = idea["slug"]
         for n, piece in enumerate(idea["pieces"], start=1):
             src = root / piece["path"]
             if piece["kind"] == "site":
-                shutil.copytree(src, out / "site", symlinks=False)
-                hrefs[(slug, n)] = ("site/index.html", None)
+                sites += 1
+                directory = "site" if sites == 1 else f"site-{sites}"
+                shutil.copytree(src, out / directory, symlinks=False)
+                hrefs[(slug, n)] = (f"{directory}/index.html", None)
             else:
                 dest = out / "media" / slug / f"{n:02d}-{src.name}"
                 dest.parent.mkdir(parents=True, exist_ok=True)

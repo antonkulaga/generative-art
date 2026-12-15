@@ -32,7 +32,8 @@ if not _NO_GPU:
     if not torch.cuda.is_available():
         sys.exit("yume_single: CUDA is not available; refusing to start (Yume needs a GPU).")
     torch.cuda.init()
-    _HOLD = torch.zeros(1, device="cuda")
+    # every visible card, so a split run shows a process on each card from the first seconds
+    _HOLD = [torch.zeros(1, device=f"cuda:{i}") for i in range(torch.cuda.device_count())]
 
 MODEL_ID = "stdstu123/Yume-5B-720P"
 MODEL_REVISION = "b117c778405246a0b932d7ec5873b01a4840da3a"
@@ -97,6 +98,122 @@ def count_frames(path: Path) -> int | None:
         return None
 
 
+def sdpa_attention_factory(attn_dtype: torch.dtype):
+    """Stand-in for wan23's flash_attention on cards flash-attn 2 cannot run on (before sm_80).
+
+    Same signature; per sample it keeps the first q_lens/k_lens tokens exactly as the varlen
+    flash call does, and runs PyTorch SDPA with autocast off in `attn_dtype` (fp16 or fp32: on
+    sm_75 the memory-efficient kernel has no bf16, and the math fallback would materialise a
+    heads x L x L score matrix, gigabytes at Yume's sequence lengths).
+    """
+    import torch.nn.functional as F
+
+    def attention(q, k, v, q_lens=None, k_lens=None, dropout_p=0., softmax_scale=None, q_scale=None,
+                  causal=False, window_size=(-1, -1), deterministic=False, dtype=torch.bfloat16,
+                  version=None):
+        if tuple(window_size) != (-1, -1):
+            raise NotImplementedError(f"sdpa fallback: window_size {window_size} not supported")
+        out_dtype, b, lq = q.dtype, q.size(0), q.size(1)
+        outs = []
+        with torch.autocast("cuda", enabled=False):
+            for i in range(b):
+                nq = int(q_lens[i]) if q_lens is not None else lq
+                nk = int(k_lens[i]) if k_lens is not None else k.size(1)
+                qi = q[i:i + 1, :nq].to(attn_dtype)
+                if q_scale is not None:
+                    qi = qi * q_scale
+                ki = k[i:i + 1, :nk].to(attn_dtype)
+                vi = v[i:i + 1, :nk].to(attn_dtype)
+                o = F.scaled_dot_product_attention(qi.transpose(1, 2), ki.transpose(1, 2), vi.transpose(1, 2),
+                                                   dropout_p=dropout_p, is_causal=causal, scale=softmax_scale)
+                o = o.transpose(1, 2)
+                if q_lens is not None and nq < lq:  # varlen flash returns only the valid queries
+                    o = torch.cat([o, o.new_zeros(1, lq - nq, *o.shape[2:])], dim=1)
+                outs.append(o)
+        return torch.cat(outs).to(out_dtype)
+
+    return attention
+
+
+def load_wan_split(web, dit_cards: list[int], main_card: int, dtype: torch.dtype) -> dict:
+    """The vendor's load_wan, but the 30 DiT blocks spread over `dit_cards` instead of one card.
+
+    Everything that is not a block (patch embeddings, text/time embeddings, head, sideblock,
+    mask_token) and the VAE stay on `main_card`, the vendor's device. T5 stays on the CPU.
+    Each block gets a pre-hook moving its CUDA inputs to its card; inputs passed as keywords
+    (the per-token time embedding, context, rope freqs) are moved once per card per forward
+    and cached. The head gets a hook moving its inputs back to the main card. `.to()` on the
+    transformer and on T5 becomes a no-op, because long_generate calls transformer.to("cuda")
+    and text_encoder.model.to("cuda") after every generate, which would undo the split.
+    Returns the device map actually used.
+    """
+    import importlib
+    import torch.nn as nn
+    web.DEVICE_ID = main_card
+    web._ensure_device()
+    main = web.MODELS.device
+    wan23 = importlib.import_module("wan23")
+    t0 = time.time()
+    wan = wan23.Yume(config=web.WAN_CONFIGS["ti2v-5B"], checkpoint_dir=web.CKPT_DIR, device_id=main_card,
+                     t5_cpu=True)
+    print(f"yume_single: Yume constructed on CPU in {time.time() - t0:.0f} s", flush=True)
+    tr = wan.model.to(dtype=dtype).eval()
+    from wan23.modules.model import WanAttentionBlock
+    # as the vendor's load_wan: a fresh sideblock and mask_token (used only with enable_mask)
+    tr.sideblock = WanAttentionBlock(tr.dim, tr.ffn_dim, tr.num_heads, tr.window_size, tr.qk_norm,
+                                     tr.cross_attn_norm, tr.eps).to(dtype=dtype)
+    tr.mask_token = nn.Parameter(torch.zeros(1, 1, tr.dim, dtype=dtype))
+    nn.init.normal_(tr.mask_token, std=.02)
+    blocks = tr.blocks
+    tr.blocks = nn.ModuleList()  # move the rest without the blocks
+    tr.to(main)
+    tr.blocks = blocks
+    per = -(-len(blocks) // len(dit_cards))
+    cache: dict = {}
+    device_map = {"non_block_modules_and_vae": str(main), "t5": "cpu", "blocks": {}}
+
+    def mv(t, dev, cached):
+        if not (torch.is_tensor(t) and t.is_cuda and t.device != dev):
+            return t
+        if not cached:
+            return t.to(dev, non_blocking=True)
+        key = (id(t), dev)
+        if key not in cache:
+            cache[key] = (t, t.to(dev, non_blocking=True))  # keep t alive so its id is not reused
+        return cache[key][1]
+
+    for i, blk in enumerate(blocks):
+        dev = torch.device(f"cuda:{dit_cards[i // per]}")
+        blk.to(dev)
+        device_map["blocks"].setdefault(str(dev), []).append(i)
+
+        def pre(mod, args, kwargs, dev=dev):
+            return (tuple(mv(a, dev, False) for a in args),
+                    {k: mv(v, dev, True) for k, v in kwargs.items()})
+        blk.register_forward_pre_hook(pre, with_kwargs=True)
+
+    tr.register_forward_pre_hook(lambda m, a: cache.clear())
+    # and after: otherwise the cached copies (the fp32 per-token time embedding above all) stay
+    # alive into the VAE decode, which ran out of memory on the main card with them (job 6882892)
+    tr.register_forward_hook(lambda m, a, o: cache.clear())
+    tr.head.register_forward_pre_hook(lambda m, a: tuple(mv(x, main, False) for x in a))
+    for p in wan.vae.model.parameters():
+        p.data = p.data.to(dtype)
+    wan.vae.model.to(main)
+    wan.text_encoder.model.cpu()
+    te = wan.text_encoder.model
+    te.to = lambda *a, **k: te
+    tr.to = lambda *a, **k: tr
+    web.MODELS.wan_i2v, web.MODELS.transformer = wan, tr
+    web.MODELS.vae, web.MODELS.text_encoder = wan.vae, wan.text_encoder
+    web.WAN_READY = True
+    device_map["blocks"] = {d: f"{b[0]}-{b[-1]}" for d, b in device_map["blocks"].items()}
+    print(f"yume_single: split load done in {time.time() - t0:.0f} s; map {device_map}", flush=True)
+    for d in range(torch.cuda.device_count()):
+        print(f"  cuda:{d} allocated {torch.cuda.memory_allocated(d) / 2**30:.2f} GiB", flush=True)
+    return device_map
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--vendor", required=True, help="clone of stdstu12/YUME")
@@ -115,6 +232,15 @@ def main() -> None:
     ap.add_argument("--vae-memory-opt", action="store_true", help="demo's tiled VAE decode")
     ap.add_argument("--ckpt-dir", default=None, help="default: the pinned HF snapshot, local files only")
     ap.add_argument("--refine-internvl", default=None, help="local InternVL3-2B-Instruct dir; off if unset")
+    ap.add_argument("--dit-cards", default=None,
+                    help="split the DiT's 30 blocks over these visible card indices, e.g. '1,2,3'; the rest of "
+                         "the DiT and the VAE stay on card 0, T5 on the CPU. Unset: the vendor's one-card load")
+    ap.add_argument("--attn-dtype", choices=["fp16", "fp32"], default="fp16",
+                    help="dtype of the SDPA fallback used when the card cannot run flash-attn 2 (before sm_80)")
+    ap.add_argument("--pad", action="store_true",
+                    help="letterbox the input to the target resolution (fit_image, no crop, no stretch) "
+                         "before the vendor resize; without it the vendor stretches the image")
+    ap.add_argument("--pad-color", default="#ffffff", help="RRGGBB letterbox colour for --pad (default white)")
     ap.add_argument("--dry-check", action="store_true",
                     help="no GPU: validate inputs, resolve weights, import the vendor demo module, load "
                          "the config and T5 tokenizer, then exit without generating")
@@ -133,6 +259,27 @@ def main() -> None:
     if a.refine_internvl and not Path(a.refine_internvl).is_dir():
         raise SystemExit(f"yume_single: --refine-internvl {a.refine_internvl} is not a directory")
     out_dir.mkdir(parents=True, exist_ok=True)
+    # The vendor's create_video_from_image stretches any input to HxW (F.interpolate, aspect ignored).
+    # --pad letterboxes it to HxW first with the repository's fit_image, so the vendor resize is 1:1.
+    model_image, padding = image, None
+    if a.pad:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+        try:
+            from generative_art.transitions.frames import fit_image
+        except ImportError as e:
+            raise SystemExit(f"yume_single: --pad needs generative_art.transitions.frames.fit_image: {e}")
+        from PIL import Image
+        th, tw = (int(v) for v in a.resolution.split("x"))
+        color = tuple(int(a.pad_color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+        with Image.open(image) as src:
+            src_size = src.size
+            canvas, box = fit_image(src, tw, th, pad_color=color)
+        model_image = out_dir / "input_padded.png"
+        canvas.save(model_image)
+        padding = {"source_size": list(src_size), "target_size": [tw, th], "pad_color": a.pad_color,
+                   "placement": {"left": box.left, "top": box.top, "width": box.width, "height": box.height},
+                   "padded_image": str(model_image), "padded_sha256": sha256(model_image)}
+        print(f"yume_single: padded {src_size} into {tw}x{th} at {padding['placement']}", flush=True)
 
     # The demo module writes ./logs and ./outputs at import: keep them inside this run's directory.
     os.chdir(out_dir)
@@ -158,7 +305,35 @@ def main() -> None:
         return
     if a.refine_internvl:
         web.INTERNVL_PATH = a.refine_internvl
-    print(web.load_wan(), flush=True)
+    attention_impl = "vendor flash_attention (flash-attn)"
+    if torch.cuda.get_device_capability(0) < (8, 0):
+        import wan23.modules.model as wan_model
+        attn_dtype = {"fp16": torch.float16, "fp32": torch.float32}[a.attn_dtype]
+        wan_model.flash_attention = sdpa_attention_factory(attn_dtype)
+        attention_impl = f"PyTorch SDPA, {a.attn_dtype}, autocast off (flash-attn 2 needs sm_80+)"
+        print(f"yume_single: compute capability {torch.cuda.get_device_capability(0)}: {attention_impl}", flush=True)
+    device_map = {"all": "cuda:0 (vendor load_wan)", "t5": "CPU, moved to GPU for encoding (vendor)"}
+    if a.dit_cards:
+        cards = [int(c) for c in a.dit_cards.split(",") if c.strip()]
+        if not cards or max(cards) >= torch.cuda.device_count():
+            raise SystemExit(f"yume_single: --dit-cards {a.dit_cards} not within {torch.cuda.device_count()} visible cards")
+        if a.memory_opt:
+            raise SystemExit("yume_single: --memory-opt moves the whole DiT to one device; refusing it with --dit-cards")
+        device_map = load_wan_split(web, cards, 0, web.DTYPE)
+    else:
+        print(web.load_wan(), flush=True)
+
+    step_times: list[float] = []
+    _st = {}
+    def _t_pre(m, a_):
+        torch.cuda.synchronize(); _st["t"] = time.time()
+    def _t_post(m, a_, o):
+        torch.cuda.synchronize(); step_times.append(time.time() - _st["t"])
+        print(f"  DiT forward {len(step_times)}: {step_times[-1]:.1f} s", flush=True)
+        if a.dit_cards:
+            torch.cuda.empty_cache()  # hand the freed cache back before the VAE decode on the main card
+    web.MODELS.transformer.register_forward_pre_hook(_t_pre)
+    web.MODELS.transformer.register_forward_hook(_t_post)
     if a.refine_internvl:
         print(web.load_caption_model(), flush=True)
 
@@ -172,14 +347,15 @@ def main() -> None:
 
     wan.generate = seeded_generate
 
-    torch.cuda.reset_peak_memory_stats()
+    for d in range(torch.cuda.device_count()):
+        torch.cuda.reset_peak_memory_stats(d)
     t_gen = time.time()
     segments = []
     for i, (move, rot) in enumerate(actions):
         segment["i"] = i
         torch.manual_seed(a.seed + i)
         g = web.LongGenArgs(
-            prompt=a.prompt, jpg_path=str(image), output_dir=str(out_dir), fps=a.fps,
+            prompt=a.prompt, jpg_path=str(model_image), output_dir=str(out_dir), fps=a.fps,
             sample_steps=a.steps, sample_num=1, frame_zero=a.frame_zero, shift=a.shift,
             seed=a.seed + i, continue_from_last=i > 0, refine_from_image=bool(a.refine_internvl),
             caption_path=None, mode="I2V", resolution=a.resolution,
@@ -214,19 +390,27 @@ def main() -> None:
         "actions": [f"{m}:{r}" for m, r in actions],
         "parameters": {"steps": a.steps, "frame_zero": a.frame_zero, "shift": a.shift, "fps": a.fps,
                        "resolution": a.resolution, "segments": len(actions)},
-        "dtype": "bfloat16",
+        "dtype": str(web.DTYPE).replace("torch.", ""),
+        "attention": attention_impl,
+        "device_map": device_map,
         "offload": {"memory_optimization": a.memory_opt, "vae_memory_optimization": a.vae_memory_opt,
-                    "t5": "CPU-resident, moved to GPU for encoding (vendor behaviour)"},
+                    "t5": "CPU-resident and encodes on the CPU" if a.dit_cards
+                    else "CPU-resident, moved to GPU for encoding (vendor behaviour)"},
         "caption_refinement": a.refine_internvl or "off",
         "device_name": torch.cuda.get_device_name(0),
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "unset"),
-        "peak_vram_allocated_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
-        "peak_vram_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2),
-        "peak_vram_scope": "generation loop, resident weights included (counter reset after model load)",
+        "peak_vram_allocated_gb": {f"cuda:{d}": round(torch.cuda.max_memory_allocated(d) / 2**30, 2)
+                                   for d in range(torch.cuda.device_count())},
+        "peak_vram_reserved_gb": {f"cuda:{d}": round(torch.cuda.max_memory_reserved(d) / 2**30, 2)
+                                  for d in range(torch.cuda.device_count())},
+        "peak_vram_scope": "torch counters per visible card, generation loop, resident weights included "
+                           "(reset after model load); nvidia_smi_memory.csv samples the whole job",
+        "dit_forward_seconds": [round(t, 1) for t in step_times],
         "generation_seconds": round(gen_seconds, 1),
         "runtime_seconds": round(time.time() - t0, 1),
         "input_image": str(image),
         "input_sha256": sha256(image),
+        "input_fit": padding or "none: the vendor stretches the input to the target size, aspect ratio not kept",
         "segments": segments,
         "clip": str(clip),
         "clip_frames": count_frames(clip),
