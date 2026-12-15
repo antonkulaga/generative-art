@@ -27,6 +27,19 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   Endpoint files matched their hashes. The middle was labelled crossfade. Prototype
   capture in outputs/astra-review/engineering-selected.png. Reported overlapping
   thumbnails and ambiguous same-film titles to the lead and presenter.
-- Next on the real graph from the embeddings owner: check its IDs against the 63 ready
-  rows, inspect crowded groups and frame identification, retest provenance, endpoint
-  integrity and reverse scrubbing. Recheck generated labels when clips are integrated.
+
+## Archive graph review at 2026-12-15T17:17Z
+
+- Extraction job 6882578 completed. The graph built at 17:15:45Z has exactly the 63
+  ready IDs and the three pairs from the shortlist. Independent cosine calculations
+  from both vector caches reproduced the top-three neighbour unions and scores
+  to six decimals across all 400 model edges (129 DINOv3, 136 SigLIP2, 135 mixed).
+- With viewer 999cb14 on the full graph, Chromium scrubbed the Apollinaire calligram
+  to the micrographic menorah and back. The endpoints matched the source hashes.
+  The midpoint was labelled crossfade. Generated playback is still to check.
+- Urgent with lead, owner requested by 17:40 UTC. At 1440 × 900, 1.2 seconds after
+  choosing each method, document.elementFromPoint at the centre of a node lands
+  outside that button for 27 of 63 mixed, 8 DINOv3 and 10 SigLIP2. This measures
+  covered centres, not complete inaccessibility. The selected title clips at the
+  right panel. Prototype capture in outputs/astra-review/real63-selected.png.
+  Repeat on the viewer revision and check that all original links remain intact.
