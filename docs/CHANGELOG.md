@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Astra joins Claude as co-lead and independently reviews changes and demo evidence. Claude keeps the plan and lands commits.
+
 - The Python project: `pyproject.toml` (Python 3.12, managed by `uv`), the empty package `src/generative_art/` with its
   four areas, and the lock file. The lead's choice: one environment for the encoders, the map and the viewer; each
   generator keeps an environment of its own. Nothing but `uv sync` has run.

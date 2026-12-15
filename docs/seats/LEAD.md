@@ -1,4 +1,4 @@
-# Seat: lead — the sprint's coordinator, who also builds the map and the viewer
+# Seat: lead — the Claude lead, who co-manages with Astra and builds the map and the viewer
 
 Role: `lead` (the kit's `classes/lead/LEAD.md`, on the base). This file adds only what is this repository's.
 
@@ -18,7 +18,13 @@ packaging". Here the device queue is the trainer's; the rest is yours, with the 
   with its transition scrubber), `configs/encoders/`, `pyproject.toml`, `README.md`, `CLAUDE.md` §3 and §4.
 - The demo: one cut from the best pieces of every idea (D5), each piece keeping its evidence label, with a launch
   command and saved captures; and `outputs/review/COMPARISON.md` with the presenter.
-- Landing: the trainer's and the presenter's commits reach `main` through you.
+- Landing: the other seats’ commits reach `main` through you.
+
+## Shared management (D8, 2026-12-15)
+
+Agreed practice for the maintainer’s request for a co-lead and reviewer. Set priorities together
+with Astra. Keep the clock and plan in one place by recording agreed changes yourself. Give Astra
+the revision and evidence for independent review, including your own changes. Review Astra’s work.
 
 ## How work reaches it
 
@@ -31,7 +37,7 @@ The role's, and here:
 
 1. **Clock first.** Write `started_at` and `stop_at` (start plus five hours) into `docs/SPRINT_STATE.md` at your
    first turn. After four hours nothing new is launched: inspection, selection, exports, packaging.
-2. **Bring up the team** at once (the duty session-starter): the trainer and the presenter, each with its first
+2. **Bring up the team** at once (the duty session-starter): Astra (Codex), the trainer and the presenter, each with its first
    item named, a reply-by on each.
 3. **Fan out** (D5): every independent piece goes to a child agent on Opus 5.5 (the Agent tool, `model: opus`), in
    a worktree of its own (`kit-run.sh bin/wt.sh NAME`), with a brief that fixes its owned paths, its acceptance

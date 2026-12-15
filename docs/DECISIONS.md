@@ -71,3 +71,9 @@ seat lacks is asked of the organisation's secretary by direct message, kept in t
 a tracked file, a log or a message. A model's licence is written into its run record as a fact for the proposals;
 it holds up no download. Rejected: the kit's default, where a vendor's repository is built only once listed in a
 register the maintainer approves.
+
+## D8 — Claude and Astra co-manage the project, Astra also reviews (2026-12-15)
+
+Amends D1. The maintainer asked, "The diea is the project will be managed by lead (claude) and co-lead astra that will also be reviwer".
+Add Astra now so coordination and independent review can run alongside implementation.
+This replaces the three-seat arrangement that deferred Astra. D2's single push authority stays with the lead.
