@@ -483,7 +483,9 @@
       }
       txt.textContent = transitionLabel(tr);
     } else {
-      LA.style.opacity = String(1 - t); LB.style.opacity = String(t);
+      // A true crossfade on one canvas: A stays opaque underneath, B (with the stage ground in its
+      // letterbox) is laid over it at t, so every pixel is (1-t)*A + t*B, never darkened by the stage.
+      LA.style.opacity = "1"; LB.style.opacity = String(t);
       F.hidden = true; V.hidden = true; seam.hidden = true;
       kind.textContent = "Crossfade";
       txt.textContent = transitionLabel(tr);

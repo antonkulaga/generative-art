@@ -52,7 +52,7 @@ def test_scrub_shows_only_archival_at_the_ends(browser, tmp_path: Path):
     assert (oa, ob) == (1.0, 0.0)
     cap, oa, ob = at(0.5)
     assert label in cap and "archival" not in cap.lower()
-    assert 0 < oa < 1 and 0 < ob < 1 and abs(oa + ob - 1) < 1e-6
+    assert oa == 1.0 and 0 < ob < 1
     cap, oa, ob = at(1)
     assert cap.lower().startswith("archival source") and titles[1] in cap
     assert (oa, ob) == (0.0, 1.0)
@@ -172,3 +172,30 @@ def test_balance_ends_reproduce_the_builds_single_encoder_links(browser, tmp_pat
     mid = {tuple(sorted(p)) for p in page.evaluate("window.VIEWER.links()")}
     assert mid  # links exist at the middle; which ones is the z-mixture's business
 
+
+def test_crossfade_midpoint_is_the_mean_of_its_ends(browser, tmp_path: Path):
+    """Rendered pixels, not opacities: at t=0.5 each stage pixel is the mean of the same pixel at t=0 and t=1,
+    in the images and in their letterboxes alike (a reviewer found 50/50 opacities let the dark stage through)."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    site = tmp_path / "site"
+    build_site(make_fixture(tmp_path / "fx"), site)
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto((site / "index.html").as_uri())
+    page.wait_for_function("window.VIEWER !== undefined")
+    page.locator(".node").first.click()
+    page.locator("#dests button").first.click()
+    page.wait_for_function("[...document.querySelectorAll('#stage img.layer')].slice(0,2).every(i => i.complete && i.naturalWidth > 0)")
+
+    def shot(t):
+        page.evaluate(f"window.VIEWER.setT({t})")
+        return np.asarray(Image.open(io.BytesIO(page.locator("#stage").screenshot())).convert("RGB"), dtype=float)
+
+    a, b, mid = shot(0), shot(1), shot(0.5)
+    assert a.shape == b.shape == mid.shape
+    assert np.abs(a - b).mean() > 5, "fixture ends must differ for the check to mean anything"
+    err = np.abs(mid - (a + b) / 2)
+    assert np.percentile(err, 99) <= 3, f"midpoint departs from the mean of its ends: p99 {np.percentile(err, 99):.1f}"

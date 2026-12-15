@@ -108,7 +108,7 @@ main { display: grid; grid-template-columns: 1fr var(--panel-w); min-height: 0; 
 #player { position: absolute; inset: 0; background: var(--ground); display: grid; grid-template-rows: 1fr auto auto; padding: 22px 28px 18px; z-index: 10; }
 #player[hidden] { display: none; }
 #stage { position: relative; background: var(--stage); min-height: 0; overflow: hidden; }
-.layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: var(--stage); }
 .layer[hidden] { display: none; }
 #seam {
   position: absolute; top: 12px; left: 12px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
