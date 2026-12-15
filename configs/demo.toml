@@ -1,0 +1,189 @@
+# The demo and review pack: built by `uv run python -m generative_art.demo build --config configs/demo.toml
+# --out outputs/demo`. Ideas appear in this order; pieces in the order listed. Paths are relative to the checkout
+# named by GENART_ROOT and lie under outputs/ or cache/ (never committed). Every piece carries one of four evidence
+# labels: "archival source", "prototype capture", "model output", "concept visualization". Readings in captions are
+# the agents', provisional; none is the artist's. `wide = true` lets a piece span the full row.
+# First pick, 2026-12-15: an edit of this file and a rerun is the final cherry-pick.
+
+title = "Between the Works: five ideas from the sprint"
+intro = """Five ideas for an archive of visual poems, calligrams and newsreel frames that a visitor moves through by machine similarity and by passages between works. Each idea shows what runs today and what is still missing; every picture says what kind of evidence it is."""
+
+[[ideas]]
+slug = "between-the-works"
+title = "Between the Works"
+description = """One map of archival works, linked in two ways: by machine vision and by a curator's choice. The originals sit at the nodes; the passages between them are computed or made by a model, and labelled as such.
+
+The visitor picks a work, sees the original and where it comes from, chooses a link, and drags through the passage to the next work, forward or back."""
+works_today = "A running viewer with 63 works and 403 links, with a balance between DINOv3 and SigLIP 2; crossfades and computed warps for a few pairs; a 31-second walkthrough."
+missing = "Generated passages. The dashed curator links are the agents' provisional picks, not the artist's."
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/round2/balance-050.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "The map at a 50/50 balance between DINOv3 and SigLIP 2: newsreel frames gather on the left, pages and calligrams on the right; solid lines proposed by the models, dashed lines picked by the agents as curator stand-ins."
+
+  [[ideas.pieces]]
+  path = "outputs/astra-review/Between-the-Works-subtitled.mp4"
+  kind = "video"
+  evidence = "prototype capture"
+  caption = "Walkthrough of the running viewer (31 s, subtitles burnt in): the map, the balance slider, a passage scrubbed forward and back, and the original with its credit at arrival."
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/round2/real2-player_050.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "Halfway through a baseline crossfade between two newsreel frames (not generated), with the source's provenance, rights and the passages that leave it."
+  source_ids = ["nisv-09298247-t0001"]
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/real-relaxed-mix_0.5.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "An earlier layout of the same map with the 50/50 mixture, before the continuous slider: the two clusters sit further apart."
+
+  [[ideas.pieces]]
+  path = "outputs/review/embedding-comparison/nn_comparison.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "Five nearest works for five anchors under DINOv3, SigLIP 2 and their mixture. DINOv3 sends Luther's text portrait to newsreel frames of portraits and figures; SigLIP 2 sends it to other text pages."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-puchler-luther-portrait", "nisv-23f7dfca-t0053", "nisv-23f7dfca-t0081", "open-apollinaire-paysage"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/viewer/real"
+  kind = "site"
+  evidence = "prototype capture"
+  caption = "The interactive map itself, copied whole and offline: it opens from the file, and the README gives the line that serves it."
+
+[[ideas]]
+slug = "correspondence-warp"
+title = "Correspondence Warp"
+description = """A third kind of passage, beside the crossfade and the generated clip. A frozen vision model finds regions that match in both images, and those regions travel from one work to the other. Nothing is generated: every mark comes from one of the two originals."""
+works_today = "It runs inside the viewer. Between two text pages the letters travel and tear; between unrelated images it is hardly different from a crossfade."
+missing = "Cleaner edges, and more pairs of text works, where it is strongest."
+
+  [[ideas.pieces]]
+  path = "outputs/correspondence-warp/real-colombe-menorah/contact_sheet.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "Apollinaire's dove calligram to a micrographic menorah: crossfade above, warp below (computed with DINOv3, not generated). In the warp the lines of the poem bend toward the arms of the menorah; 115 matched patches."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-meiselman2-micrographic-menorah"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/real-warp-warp-060.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "The same warp at 60% inside the viewer, labelled as a computed passage, with the archival source and its credit beside it."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-meiselman2-micrographic-menorah"]
+
+  [[ideas.pieces]]
+  path = "outputs/correspondence-warp/real-luther-portrait/contact_sheet.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "Luther's text portrait to a painted portrait in a newsreel frame: the oval frame and the figure shift toward the other picture, then dissolve. Computed, not generated."
+  source_ids = ["open-puchler-luther-portrait", "nisv-a6f87d32-t0049"]
+
+  [[ideas.pieces]]
+  path = "outputs/correspondence-warp/real-head-snail/contact_sheet.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "A failure: a sculpted head to a handwritten snail calligram. Only 15 matched patches survive and the warp row looks almost the same as the crossfade above it."
+  source_ids = ["nisv-23f7dfca-t0053", "open-anon-caligrama-caragol"]
+  wide = true
+
+[[ideas]]
+slug = "encoder-balance"
+title = "Encoder Balance"
+description = """A slider between two ways a machine sees likeness: how things look (DINOv3) and what they are associated with in language (SigLIP 2). Moving it redraws the links of the archive. The question: how much of an archive's order is a choice made in the machine?"""
+works_today = "A continuous balance slider in the viewer over 63 works; four text-defined axes scored with SigLIP 2 (a predicted-year axis was tried and failed)."
+missing = "A mark on links that have no prepared passage yet; axes a visitor can steer by."
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/round2/balance-000.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "Balance at SigLIP 2 alone (language-associated meaning)."
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/round2/balance-050.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "Balance at 50/50."
+
+  [[ideas.pieces]]
+  path = "outputs/review/viewer/round2/balance-100.png"
+  kind = "image"
+  evidence = "prototype capture"
+  caption = "Balance at DINOv3 alone (visual resemblance): the Luther portrait moves over to the newsreel side."
+
+  [[ideas.pieces]]
+  path = "outputs/axes/strip_letters_as_picture_vs_plain_text.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "A text-defined axis in SigLIP 2: 'letters and words arranged to form a picture' minus 'a page of plain printed text'. Calligrams rank highest, printed and manuscript pages lowest. Score gaps are small (about 0.12 end to end)."
+
+  [[ideas.pieces]]
+  path = "outputs/axes/strip_sculpture_vs_painting.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "'A photograph of a sculpture' minus 'a painting': newsreel sculpture shots rank highest, painted portraits and illuminated pages lowest."
+
+[[ideas]]
+slug = "what-the-model-forgets"
+title = "What the Model Forgets"
+description = """Visual poetry is made of what image models treat as texture: letterforms, spacing, the page. A poem is passed through a model again and again, and the piece shows what disappears, then gives it back. The question: what resists translation through a generative model?"""
+works_today = "Real model output: two works passed 30 times through the LTX-Video autoencoder alone; the passes embedded by the map's two encoders."
+missing = "The interactive slider through the passes and the 'hand restores the original' effect (a still mock-up only)."
+
+  [[ideas.pieces]]
+  path = "outputs/review/topics/forgets_colombe_passes.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "Apollinaire's dove through the autoencoder: passes 0, 1, 2, 5, 10, 20 and 30 (pass 0 is the letterboxed archival input). By pass 5 the small words turn into letter-shaped marks; by pass 30 the text is unreadable while the dove, the fountain and the big C and O remain (the agents' reading)."
+  source_ids = ["open-apollinaire-la-colombe-poignardee"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/what-the-model-forgets/visuals/passes_hrabanus.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "The same on a Hrabanus Maurus page (pass 0 archival): the letter grid becomes a dot grid, the cross loses its arm by pass 10 and is gone by 30, the parchment turns flat yellow."
+  source_ids = ["open-hrabanus-laudibus-crucis-f24v"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/what-the-model-forgets/visuals/encoder_drift/drift_plot.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "How far the map's frozen encoders think each pass has moved: cosine to pass 0. DINOv3 loses the Hrabanus page fastest (0.29 by pass 30)."
+  source_ids = ["open-apollinaire-la-colombe-poignardee", "open-hrabanus-laudibus-crucis-f24v"]
+
+  [[ideas.pieces]]
+  path = "outputs/what-the-model-forgets/visuals/restore_mockup_colombe.png"
+  kind = "image"
+  evidence = "concept visualization"
+  caption = "A still mock-up of the restoring hand: pass 30 (model output) with a disc of the archival input pasted back. Not an implemented effect."
+  source_ids = ["open-apollinaire-la-colombe-poignardee"]
+
+[[ideas]]
+slug = "inside-the-image"
+title = "Inside the Image"
+description = """One archival visual poem becomes the first frame of a video world model, and the visitor walks into the space the model invents while the original page stays in view beside it. The question: when does an image's own composition become the model's imagined space?"""
+works_today = "The concept, a proposal draft and a labelled storyboard. No model result yet."
+missing = "A first world-model run (Yume-5B) from one image."
+
+  [[ideas.pieces]]
+  path = "outputs/inside-the-image/visuals/concept_room.png"
+  kind = "image"
+  evidence = "concept visualization"
+  caption = "The proposed installation, not implemented: the archival page whole beside the generated view, a drift marker and a controller."
+
+  [[ideas.pieces]]
+  path = "outputs/inside-the-image/visuals/storyboard_paysage_concept.png"
+  kind = "image"
+  evidence = "concept visualization"
+  caption = "A camera move scripted over Apollinaire's 'Paysage' itself, cropped and enlarged; nothing generated, no model. It stands in for the world-model walk until that runs."
+  source_ids = ["open-apollinaire-paysage"]
+  wide = true
