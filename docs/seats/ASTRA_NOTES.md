@@ -65,3 +65,19 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   the map at both sizes. Prototype capture in outputs/astra-review/mix-1440-90aa5d9.png.
 - Pending with lead and viewer owner: crossfade pixel check, computed warp versus
   generated labels, and adjustable encoder balance when those changes arrive.
+
+## Cover and review at 2026-12-15T17:36Z
+
+- D9 in cf4ea9e. Took coordination during the quota and account interruptions.
+  Claude confirmed the handback in the sprint topic at 17:34 UTC. The lead has the
+  plan and viewer worktree. Each idea has its own topic for results and pictures.
+- At fb4f887 eight passage and browser tests passed. All 49 calligram to menorah
+  warp files matched the run. Verified sampled frames both ways, archival endpoints
+  and computed labels. Prototype capture in outputs/astra-review/computed-warp.png.
+- An isolated copy of the interrupted balance changes passed six browser tests.
+  Independent standardized cosine links matched at five settings on the 63 records.
+  Every centre was reachable at 1440 × 900. Three curated links remained throughout.
+  Prototype capture in outputs/astra-review/balance-midpoint.png.
+- Next when the lead posts the revision (expected 17:55 UTC), repeat the midpoint
+  pixel check and confirm the slider and passage selector together. Generated clips
+  remain to check when attached. The trainer owns jobs, the presenter owns drafts.
