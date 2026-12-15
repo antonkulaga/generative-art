@@ -4,6 +4,11 @@ Newest first.
 
 ## Unreleased
 
+- The final scheduler check covers 41 project jobs plus five probes, all ended. The run ledger includes the Babel
+  and Piranesi walks. In the latter the white margins disappear as the camera approaches the stairs. The cross on
+  the Hrabanus page vanishes in the small study, while both strokes remain in the larger interactive sequence.
+  The gallery caption and private drafts now distinguish the two runs.
+
 - Inside the Image now opens with Elsewhere, a steerable browser study of nine paintings, and an 18-second
   recording. It replaces the fixed three-painting loop in the private selection. The generated films still have
   fixed paths. The working walk, recording and credits stay outside git under D4.

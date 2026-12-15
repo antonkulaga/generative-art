@@ -102,7 +102,7 @@ missing = "The physical lectern and the artist’s annotations are proposals. Th
   path = "outputs/what-the-model-forgets/visuals/passes_hrabanus.png"
   kind = "image"
   evidence = "model output"
-  caption = "The same on a Hrabanus Maurus page (pass 0 archival): the letter grid becomes a dot grid, the cross loses its arm by pass 10 and is gone by 30, the parchment turns flat yellow."
+  caption = "Hrabanus Maurus at 512 × 768 pixels. The letter grid becomes dots and the cross disappears by copy 30. At the higher resolution in the interactive viewer, both strokes remain."
   source_ids = ["open-hrabanus-laudibus-crucis-f24v"]
   wide = true
 

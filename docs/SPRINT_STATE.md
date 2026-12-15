@@ -6,7 +6,7 @@ The five-hour sprint's clock and owners. The lead keeps it true; every seat read
 - `stop_at`: `2026-12-15T21:51:16+00:00` (22:51 local). From `2026-12-15T20:51:16+00:00` (21:51 local): nothing new
   launched, only inspection and packaging.
 
-Astra coordinates under D9 from 18:28 UTC while the Claude seats are at their usage limit.
+Astra has coordinated under D9 since 18:28 UTC. The lead returned at 21:12 UTC and reviews while Astra finishes packaging.
 The lead retains the push grant. Confirm handback in the sprint topic before switching plan writers.
 
 | Item | Owner | State | Next |
@@ -14,7 +14,7 @@ The lead retains the push grant. Confirm handback in the sprint topic before swi
 | RM1 shortlist and pairs | presenter | 87 records, 73 ready, three pairs | Nine paintings checked across the two manifests for Elsewhere |
 | RM2 map and viewer | lead | 73 images and 472 stored links, six prepared passages | Exhibition preview from build/exhibition tested separately. Lead lands it on return |
 | RM3 transitions | trainer | Seed 43 kept for the calligram. Both other pairs cut | Keep the failures labelled |
-| RM4 world model | trainer | All four walks inspected. Babel and Piranesi finished by 18:38:08 UTC | Trainer reconciles the run and device ledgers on return |
+| RM4 world model | trainer | All four walks inspected. Babel and Piranesi finished by 18:38:08 UTC | 41 job records reconciled and reviewed, all released |
 | RM5 visuals | Astra covering presenter | Five six-frame storyboards with source comparisons and credits in outputs/review/studies | Listening still pending |
 | RM6 proposals | Astra covering presenter | Three two-page PDFs and editable proposals inspected in outputs/review/revisions. AI statements under 300 words. See outputs/review/COMPARISON.md | Artist review remains open |
 | RM9 correspondence warp | lead | Three computed passages in the viewer | |

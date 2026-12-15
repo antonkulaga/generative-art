@@ -7,7 +7,7 @@
   "ltx-pair2-luther-portrait-str08": "looked at: invented pseudo-letters written across the micrographic portrait (frames 8-24), then a black frame, then the newsreel; no passage",
   "ltx-pair3-head-snail": "looked at: the head lasts one frame, then white, then the snail fades in; a cut through white",
   "ltx-pair3-head-snail-str08": "looked at: the same as at strength 1.0: head for one frame, white, snail drawn in",
-  "ltx-smoke_2080_256x448x49": "not looked at; a size check",
+  "ltx-smoke_2080_256x448x49": "looked at: the grey spiral shrinks, becomes a red coil and expands again on a cream background. A size check only.",
   "ltx-smoke_2080_320x512x49": "looked at: own test images; rings give way to the red letter spiral within about 7 frames, then the spiral holds; clean frames",
   "ltx-smoke_2080_384x640x33": "sheet made, not looked at frame by frame; a size check",
   "ltx-smoke_2080_bf16-vae16": "looked at: the same green noise; the decoder was still in fp16",
@@ -18,12 +18,14 @@
   "vae-check_fp32": "numbers only: 24.6 dB after one pass",
   "vae-colombe_1152x768_all": "sheet looked at earlier at 768x512; this larger run's frames not each looked at",
   "vae-colombe_512x768": "looked at: words readable at passes 1-2, letter-shaped marks by 5, dots and combs by 10-30; the layout (dove, fountain, eye) kept throughout",
-  "vae-hrabanus_1152x768_all": "not looked at frame by frame; numbers as the smaller run",
+  "vae-hrabanus_1152x768_all": "looked at: the letter grid fades into yellow but both strokes of the cross and a dark shape below remain at pass 30, unlike the smaller run.",
   "vae-hrabanus_512x768": "looked at: the letter grid becomes a dot grid by 5, the cross loses its arm by 10 and is gone by 30, the figure a smudge, the parchment flat yellow",
   "vae-octobre_1152x768_all": "looked at: the arch's gold letters and stars wash into flat blue bands with a pink rim, the castle bleaches to white by pass 20, the rider, sower and field hold best",
+  "yume-split4-babel-544-s30-pad": "looked at: The camera approaches Babel. White padding remains visible on both sides and takes on scenery near the end.",
   "yume-split4-bruegel-544-s30": "looked at: the camera walks down the slope; valley, skaters, bridge and mountains stay painted to the end; the hunters smear and one ends as a near-photographic figure in modern-looking padded gear beside a photographic dog; input stretched by the vendor's loader (1.41 to 1.78)",
   "yume-split4-corridor-544-s4": "failed: out of memory in the video decode on card 0 after denoising",
   "yume-split4-corridor-544-s4-b": "looked at: own test drawing read as a real corridor with tiled floor and ceiling lights; the ARCHIVE door kept; slight forward push; the drawn lines vanish at once",
   "yume-split4-limbourg-octobre-544-s4": "looked at: the page stretched by the vendor's loader to a third of its height; barely any motion; kept as a record of the fault",
-  "yume-split4-limbourg-octobre-letterboxed-544-s4": "looked at: padded to 16:9, the page stays a flat painted page on a pale wall; slight shimmer in the figures; the camera does not enter the field"
+  "yume-split4-limbourg-octobre-letterboxed-544-s4": "looked at: padded to 16:9, the page stays a flat painted page on a pale wall; slight shimmer in the figures; the camera does not enter the field",
+  "yume-split4-piranesi-544-s30-pad": "looked at: The camera advances through the etching. The staircase and bridge change direction and the space below them looks rocky. The margins are visible at frame 44 and gone by frame 58."
 }
