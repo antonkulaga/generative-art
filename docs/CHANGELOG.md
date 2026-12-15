@@ -4,6 +4,10 @@ Newest first.
 
 ## Unreleased
 
+- The private demo opens with the interactive map and presents seven films with sound across five ideas (D12).
+  Three walks pairs archival sources with generated video. The separate loop through painted arches is scripted.
+  Small screens now fit the media and keep linked headings clear of the menu. A Chromium test covers both.
+
 - The private demo explains which steps run in code and which use model weights. Its map has 73 images and 472 stored links.
   The pick-list uses the Exhibition preview from build/exhibition, two scripted concept visualizations (a sphere and a
   loop through three painted arches), and a film about repeated autoencoder passes. All media stays in ignored outputs.

@@ -198,3 +198,25 @@ def test_a_foreign_nonempty_output_is_not_overwritten(repo):
         build(cfg, out, repo["root"])
     assert any("not an earlier demo build" in p for p in exc.value.problems)
     assert (out / "keep.txt").read_text() == "someone's work"
+
+
+def test_small_screen_keeps_media_and_linked_headings_in_view(repo: dict) -> None:
+    sync_api = pytest.importorskip("playwright.sync_api")
+    ideas = repo["ideas"]
+    ideas[0]["title"] = "Between the Works"
+    ideas[1]["title"] = "What the Model Forgets"
+    out = repo["root"] / "outputs/demo"
+    build(_write(repo, ideas), out, repo["root"])
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except sync_api.Error as exc:
+            pytest.skip(f"chromium not available: {exc}")
+        page = browser.new_page(viewport={"width": 320, "height": 640})
+        page.goto((out / "index.html").as_uri())
+        page.locator("nav a").first.click()
+        heading = page.locator("h2").first.bounding_box()
+        nav = page.locator("nav").bounding_box()
+        assert heading["y"] >= nav["y"] + nav["height"] - 1
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        browser.close()

@@ -72,13 +72,13 @@ section.idea { padding: 64px 6vw 56px; border-bottom:1px solid var(--line); }
 section.idea h2 { font: 400 32px/1.2 Georgia, "Times New Roman", serif; margin:0 0 6px; }
 section.idea .num { color:var(--dim); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
 .lede { max-width: 46em; color:#d8d3c8; }
-.status { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 40px;
+.status { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px 40px;
   max-width: 70em; margin: 20px 0 36px; }
 .status div { border-left: 2px solid var(--line); padding: 2px 0 2px 16px; }
 .status h3 { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:0 0 4px;
   font-weight:500; }
 .status p { margin:0; font-size:15px; }
-.pieces { display:grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 36px 32px; }
+.pieces { display:grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 36px 32px; }
 figure.piece { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
 figure.piece.wide { grid-column: 1 / -1; }
 .frame { position:relative; background:#0b0b0a; display:flex; align-items:center; justify-content:center; }
@@ -99,6 +99,13 @@ figcaption .meta code { font-family: ui-monospace, "SFMono-Regular", Menlo, Cons
 footer { padding: 40px 6vw 64px; color:var(--dim); font-size:13.5px; }
 footer p { margin: 4px 0; max-width: 70em; }
 footer .disclaimer { color:var(--ink); margin-bottom: 14px; }
+figcaption, footer { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  nav.toc { position: static; gap: 10px 20px; }
+  header.top, section.idea { padding-block: 28px; }
+  header.top h1 { font-size: 32px; }
+  .frame a.siteframe { min-height: 100px; font-size: 20px; }
+}
 """
 
 

@@ -166,3 +166,32 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   selection. Projection changes proximity, no historical relationship inferred.
 - Asked the lead to review for the demo by 18:50 UTC. The updated pick-list
   includes both previous cuts. Recheck the shared pack when rebuilt.
+
+## Acting lead and private review, 2026-12-15T18:49Z
+
+- D9 cover announced at 18:28 UTC. All three Claude seats stopped on a usage limit.
+  Check for a live return before handing the plan back. The planned reset is after
+  the sprint. The lead retains the push grant. No additional device work from Astra.
+- Done when each current film is reachable by project from results, the demo plays
+  all seven, sources stay identifiable and the map opens and plays in both directions.
+  The editable Zulip post uses keep key latest-videos and outputs/astra-review/latest-videos.md.
+  Four older still posts need their owners to move them on return. No deletions.
+- Inspected both remaining 74-frame runs. Piranesi's stairs shift, Babel's padding
+  shows. Three walks keeps the source visible alongside each sequence. The bridge
+  between paintings in One arch further is programmed. Both are in the private demo.
+- Scope for the returning lead is review of Astra's demo selection and layout,
+  plus the exhibition worktree and its playback change. Verify the served site
+  after landing. The private site currently uses the separately tested preview.
+- The trainer's job ledger still shows old running states. Reconcile against
+  outputs/astra-review/jobs.psv on return with the two walk records. Both jobs ended
+  successfully by 18:38:08 UTC. No inference launch by Astra. The trainer reports
+  exceeding the initial attempt budget following the maintainer's requests.
+- Simulated jury and visitor review in outputs/review/COMPARISON.md. Check the
+  corrected proposal text against the PDFs during final layout from 20:51 UTC.
+  No artistic sign-off or listening test. The next external decision is the artist's.
+- Reproduced the small-screen overlap in the new regression test before the fix.
+  All 144 tests passed with both optional flags, cached weights and CPU execution.
+  On the shared page checked 22 images, seven playable films and the interactive
+  map with the 73 images and 472 links. The 320 and 390 px views no longer overflow.
+  The reviewed AI statements include headings and are 256, 263 and 261 words
+  respectively for Between the Works, What the Model Forgets and Inside the Image.
