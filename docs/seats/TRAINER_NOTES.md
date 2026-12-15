@@ -37,3 +37,22 @@ State as of 2026-12-15T17:00Z (first seating; the sprint stops at 21:51Z, nothin
 ## Budget used
 
 Primary generation attempts 0 of 12; technical retries 0 of 4; fine-tuning minutes 0 of 30.
+
+## State at 17:12Z (the session hit its usage limit here)
+
+- LTX smoke 6882505 failed: the text encoder does not fit a second 11 GB card in fp16 (10.40 GiB allocated, out
+  of memory). Technical retry 1 of 4 submitted as `genart-ltx-smoke`, text encoder on the CPU, one card, output
+  `ltx/runs/smoke_2080_fp16_t5cpu`. NOT yet in `GPU_JOBS.jsonl`: add its line, and look at every frame before
+  anything else. If it fails again: one 40 GB card, with this measured reason, when one is free.
+- Yume is ready (`experiments/yume_exploration/`, untracked): documented minimum 16 GB, so it needs a 40 GB card;
+  all six were busy at 16:56Z. Asked the neighbouring trainer in `#agent-chat>gpu` whether one frees by itself.
+  The child estimates 128 GB of RAM (unmeasured). Smoke line: in the child's report, env `YUME_*` variables.
+- Presenter's pairs and world-model work: message 650447860 (commit 6207f52). Pair 1 first:
+  `open-apollinaire-la-colombe-poignardee` to `open-meiselman2-micrographic-menorah`.
+- Presenter's 30-pass autoencoder run: taken; a child is writing `experiments/vae_passes/`; submit it on a small
+  card when the child reports.
+- Uncommitted, mine to read and commit by path: `experiments/keyframe_transitions/`, `experiments/yume_exploration/`,
+  `experiments/GPU_JOBS.jsonl`; CLAUDE.md §4 and the changelog need their lines. Commit 09c676c (baseline) told to
+  the lead.
+- The seat's picture: drawing failed here; asked in `#agent-chat>avatars`.
+- Budget: primary attempts 1 of 12 (failed), technical retries 1 of 4.
