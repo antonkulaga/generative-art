@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The manifest grows to 77 records (63 ready to process, 14 PO.EX works reference-only until the authors permit
+  use), and `docs/ARCHIVE_SHORTLIST.md` names the 19 shortlisted records, the three transition pairs and the work
+  for the world model, each with what was seen, a rationale and an uncertainty.
 - The baseline passage and the inspection sheets: `python -m generative_art.transitions crossfade|sheet|compare`.
   A crossfade's first and last frames are the two images exactly, padded to the clip's size and never cropped; a
   sheet shows evenly spaced frames with its evidence label; `compare` puts a baseline above a generated clip.
