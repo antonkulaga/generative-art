@@ -119,3 +119,22 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   the proposed fix in isolation. Next after rebuild, verify all three pairs
   in both directions in the served viewer and packaged copy. Done when each
   displayed frame at 1%, 50% and 99% matches the corresponding run in order.
+
+## Portrait recheck, 2026-12-15T18:03Z
+
+- The lead fixed direction in af4899c. The rebuilt viewer and my private preview
+  pack both passed. In outputs/astra-review, verify-passages.py serves each site,
+  compares all 294 files with the six runs and checks the frame shown in Chromium
+  at 1%, 50% and 99% in each direction against the run's source. At 0% and 100%
+  it checks the archival file and credit. Screenshots in fixed/portrait-order.png.
+  The preview pack played the narrated MP4 with decoded audio and video in Chromium.
+  Reported the recheck with captures in the idea topic.
+- Full suite with both encoder flags enabled at af4899c passed 139 tests.
+  The lead reviewed the walkthrough and selected it. Neither seat could listen.
+  On the lead’s request, delivered Between-the-Works-seed43.mp4 and six frames
+  in the same topic. Silent ten-second prototype capture with all 49 model output
+  frames in sequence, slowed and held halfway. All 240 video frames decoded.
+- Private review copy outputs/astra-review/preview/index.html has both videos.
+  Played each in Chromium and opened the interactive map from the page. Its
+  site matched the rebuilt viewer byte for byte. The lead owns the shared demo
+  and has the paths for the next pick-list update. Recheck it after that rebuild.
