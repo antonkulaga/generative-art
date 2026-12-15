@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive map</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="brand-title">Archive map</span>
+    <nav id="crumbs" aria-label="Path walked"></nav>
+  </div>
+  <div id="methods" role="radiogroup" aria-label="Similarity method"></div>
+</header>
+<main>
+  <section id="mapwrap" aria-label="Map of the archive">
+    <div id="map">
+      <svg id="edges" aria-hidden="true"></svg>
+      <div id="nodes"></div>
+    </div>
+    <div id="legend">
+      <span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" class="lg-model"/></svg> <span>proposed by the model (<b id="legend-method"></b>)</span></span>
+      <span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" class="lg-curator"/></svg> chosen by the curator</span>
+    </div>
+    <div id="notice" hidden></div>
+    <section id="player" hidden aria-label="Transition player">
+      <div id="stage">
+        <img id="layerA" class="layer" alt="">
+        <img id="layerB" class="layer" alt="">
+        <img id="layerF" class="layer" alt="" hidden>
+        <video id="layerV" class="layer" muted playsinline preload="auto" hidden></video>
+        <div id="seam" hidden></div>
+      </div>
+      <div id="caption" aria-live="polite"></div>
+      <div id="controls">
+        <button id="close" type="button" title="Back to the map (Esc)">Map</button>
+        <span id="endA" class="end"></span>
+        <input id="slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position along the passage">
+        <span id="endB" class="end"></span>
+        <button id="play" type="button" title="Play / reverse (Space)">Play</button>
+      </div>
+    </section>
+  </section>
+  <aside id="panel" aria-label="Selected work">
+    <div id="panel-empty">
+      <p class="intro">Each image on the map is an archival original. Each line is a passage between two works: a solid line was proposed by the model, a dashed line was chosen by the curator.</p>
+      <p class="hint">Select a work to see its provenance and the passages that leave it.</p>
+    </div>
+    <div id="panel-body" hidden>
+      <div class="evidence">Archival source</div>
+      <figure id="orig"><img id="orig-img" alt=""></figure>
+      <h1 id="m-title"></h1>
+      <dl id="meta"></dl>
+      <h2>Passages from here</h2>
+      <ol id="dests"></ol>
+    </div>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
