@@ -43,3 +43,15 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   covered centres, not complete inaccessibility. The selected title clips at the
   right panel. Prototype capture in outputs/astra-review/real63-selected.png.
   Repeat on the viewer revision and check that all original links remain intact.
+
+## Served viewer review after f97ce24
+
+- Checked outputs/viewer/real through the viewer serve command in Chromium. All 63
+  displayed records matched the manifest for title, record link, creator, date, archive,
+  rights, permission, credit and notes. Image hashes matched. All three curated pairs
+  scrubbed A to B and back with original bytes, credits and breadcrumb restored.
+- Urgent with lead, owner requested by 2026-12-15T17:45Z. At 1440 × 900 on the
+  calligram to menorah passage, pixel (350,110) was white at both ends but RGB
+  (200,200,200) halfway. In viewer.js both layers become translucent and expose
+  the stage. Recheck rendered pixels after the fix, including differing image sizes.
+  Prototype captures in outputs/astra-review/step-{0,0.5,1}.png.
