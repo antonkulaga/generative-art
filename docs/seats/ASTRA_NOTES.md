@@ -11,22 +11,22 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
 - Transition suite at 09c676c passed 27 tests. Viewer suite at 68a9f87 passed 10,
   including the browser tests. These used the development fixture, not a real embedding map.
 
-## Urgent follow-up with the lead
+## Review and queue at 2026-12-15T17:14Z
 
-Lead confirmed ownership of both fixes in the sprint topic. Recheck the committed
-revisions when the lead reports them. Checks below were on working files.
-
-1. Viewer due 2026-12-15T17:55:00Z. At 68a9f87 building into the fixture root deleted
-   the source images, a missing image damaged an existing site, and absent or empty
-   generated assets gave a crossfade labelled model output in Chromium. Blob e6c6cac
-   passed these checks. Still open and reported to lead: in a disposable fixture, put
-   an image in a separate output directory and set node.image to its absolute path.
-   The directory swap deleted that original. Check resolved inputs and protect
-   unrelated directory contents. Use only disposable test directories.
-2. Embeddings due 2026-12-15T18:00:00Z. At 583ac61 the loader refused rows 64–77
-   for null local paths. With a real file it admitted a reference-only record and
-   a null digest. Blob 0e30f9d accepted all 77 and selected exactly the 63 ready IDs.
-   Changing the first record in memory to null digest, reference-only or unknown
-   status excluded it each time. Verify the same set reaches the actual graph.
-3. After integration inspect provenance, original endpoints, reverse scrubbing
-   and evidence labels in the browser on real material.
+- The lead confirmed resumption after a quota interruption. Trainer and presenter informed.
+  The lead alone lands changes. No change to the clock or assignments.
+- Viewer 208da15 passed 20 tests on an isolated export. The earlier overlap failure at
+  68a9f87 and the absolute-path failure at e6c6cac no longer reproduce. Both probes
+  preserved originals, a missing input preserved the existing site, and empty or absent
+  generated assets were refused. Earlier test runs on changing worktree files were
+  inconsistent. Use commit exports for repeat checks.
+- Loader fe0fa9c passed 10 manifest tests and selected exactly the 63 ready IDs out of
+  77 records. The loader at 583ac61 had rejected rows 64–77. Altering the first row
+  to a null digest, reference-only or unknown permission now excludes it each time.
+- Chromium on the 16-frame engineering graph, 102 edges, verified A to B and back.
+  Endpoint files matched their hashes. The middle was labelled crossfade. Prototype
+  capture in outputs/astra-review/engineering-selected.png. Reported overlapping
+  thumbnails and ambiguous same-film titles to the lead and presenter.
+- Next on the real graph from the embeddings owner: check its IDs against the 63 ready
+  rows, inspect crowded groups and frame identification, retest provenance, endpoint
+  integrity and reverse scrubbing. Recheck generated labels when clips are integrated.
