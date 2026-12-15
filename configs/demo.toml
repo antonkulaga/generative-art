@@ -203,8 +203,24 @@ missing = "The interactive slider through the passes and the 'hand restores the 
 slug = "inside-the-image"
 title = "Inside the Image"
 description = """One archival visual poem becomes the first frame of a video world model, and the visitor walks into the space the model invents while the original page stays in view beside it. The question: when does an image's own composition become the model's imagined space?"""
-works_today = "The concept, a proposal draft, a labelled storyboard, and a first world-model run (Yume-5B) on a synthetic test image, split over four 11 GB cards."
-missing = "A world-model walk from an archival work (running now: Bruegel, the Très Riches Heures)."
+works_today = "A world-model walk (Yume-5B) into Bruegel's Hunters in the Snow, 4.6 seconds, split over four 11 GB cards; a run on the October page that stays a flat page; a synthetic test run; the concept and a storyboard."
+missing = "A walk into a page of letters (the October page stays flat); joins between two works' worlds; the page kept in view beside the walk."
+
+  [[ideas.pieces]]
+  path = "outputs/inside-the-image/model/bruegel-walk-clip.mp4"
+  kind = "video"
+  evidence = "model output"
+  caption = "Yume-5B walks into Bruegel's Hunters in the Snow (two forward steps, 74 frames, 4.6 s). The camera goes down the slope with the hunters; the painted snow turns photographic and the dogs gain fur and volume, while the valley, the skaters and the mountains stay Bruegel's (the agents' reading). The model's loader stretched the painting a little wider."
+  source_ids = ["open-bruegel-hunters-in-the-snow"]
+  wide = true
+
+  [[ideas.pieces]]
+  path = "outputs/inside-the-image/model/bruegel-walk-sheet.png"
+  kind = "image"
+  evidence = "model output"
+  caption = "The same walk as eight frames, first to last."
+  source_ids = ["open-bruegel-hunters-in-the-snow"]
+  wide = true
 
   [[ideas.pieces]]
   path = "outputs/inside-the-image/visuals/concept_room.png"
