@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- Demo pick-lists can opt into version 2 to include multiple interactive sites with separate links and directories.
+  The first map still opens from `site/index.html`. Existing pick-lists keep the single-site limit.
+
 - The private demo opens with the interactive map and presents seven films with sound across five ideas (D12).
   Three walks pairs archival sources with generated video. The separate loop through painted arches is scripted.
   Small screens now fit the media and keep linked headings clear of the menu. A Chromium test covers both.

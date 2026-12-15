@@ -179,7 +179,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `uv run python -m generative_art.demo build --config configs/demo.toml --out outputs/demo`, `... capture --out DIR`: the demo
   and review pack from one pick-list of ideas and labelled pieces; refuses with every problem listed (a missing path, an
   unknown evidence label, an empty idea, an output overlapping a source); copies the pieces and the viewer site, writes
-  `index.html` and `README.txt`; capture takes full-page and per-section screenshots.
+  `index.html` and `README.txt`; capture takes full-page and per-section screenshots. The original pick-list format
+  accepts one interactive site. With `version = 2` each site has its own `link_text` and gets its own directory in
+  the order listed (`site/`, `site-2/`, and so on).
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
 - `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 

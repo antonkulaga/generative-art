@@ -46,6 +46,9 @@ def validate(cfg: dict, root: Path) -> list[str]:
     ideas = cfg.get("ideas")
     if not isinstance(ideas, list) or not ideas:
         return ["the configuration has no [[ideas]]"]
+    version = cfg.get("version", 1)
+    if type(version) is not int or version not in (1, 2):
+        problems.append("demo version must be 1 or 2")
     slugs: set[str] = set()
     sites = 0
     for i, idea in enumerate(ideas):
@@ -102,6 +105,8 @@ def validate(cfg: dict, root: Path) -> list[str]:
                 continue
             if kind == "site":
                 sites += 1
+                if version == 2 and not _nonempty_str(piece.get("link_text")):
+                    problems.append(f"{pw}: a version 2 site needs 'link_text'")
                 if not full.is_dir() or not (full / "index.html").is_file():
                     problems.append(f"{pw}: a site piece must be a directory holding index.html: {rel!r}")
             elif kind == "image":
@@ -110,6 +115,6 @@ def validate(cfg: dict, root: Path) -> list[str]:
             elif kind == "video":
                 if not full.is_file() or full.suffix.lower() not in VIDEO_EXT:
                     problems.append(f"{pw}: a video piece must be a file ending in {sorted(VIDEO_EXT)}: {rel!r}")
-    if sites > 1:
+    if version == 1 and sites > 1:
         problems.append(f"{sites} site pieces: the page has one site/ folder, so at most one site piece")
     return problems

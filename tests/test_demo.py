@@ -220,3 +220,40 @@ def test_small_screen_keeps_media_and_linked_headings_in_view(repo: dict) -> Non
         assert heading["y"] >= nav["y"] + nav["height"] - 1
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         browser.close()
+
+
+def test_two_sites_are_independent_and_require_version_two(repo: dict) -> None:
+    root = repo["root"]
+    (root / "outputs/second").mkdir()
+    (root / "outputs/second/index.html").write_text("<title>Second</title>")
+    ideas = repo["ideas"]
+    first = ideas[0]["pieces"][-1]
+    first["link_text"] = "Open the map"
+    second = {**first, "path": "outputs/second", "link_text": "Compare <copies>"}
+    ideas[1]["pieces"].append(second)
+    cfg = _write(repo, ideas)
+    out = root / "outputs/demo"
+    with pytest.raises(ConfigError, match="at most one site"):
+        build(cfg, out, root)
+    cfg.write_text("version = 2\n" + cfg.read_text())
+    build(cfg, out, root)
+    page = (out / "index.html").read_text()
+    parser = _Figures()
+    parser.feed(page)
+    sites = [f["src"][0] for f in parser.figs if f["src"][0].endswith("index.html")]
+    assert "Open the map" in page and "Compare &lt;copies&gt;" in page
+    assert len(set(sites)) == 2
+    for target, piece in zip(sites, [first, second], strict=True):
+        assert (out / target).read_bytes() == (root / piece["path"] / "index.html").read_bytes()
+
+
+@pytest.mark.parametrize("version,problem", [("2", "link_text"), ("3", "version"), ("true", "version")])
+def test_bad_site_config_is_refused_before_rebuild(repo: dict, version, problem) -> None:
+    cfg = _write(repo, repo["ideas"])
+    out = repo["root"] / "outputs/demo"
+    build(cfg, out, repo["root"])
+    previous = (out / "index.html").read_bytes()
+    cfg.write_text(f"version = {version}\n" + cfg.read_text())
+    with pytest.raises(ConfigError, match=problem):
+        build(cfg, out, repo["root"])
+    assert (out / "index.html").read_bytes() == previous
