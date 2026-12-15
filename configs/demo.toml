@@ -122,13 +122,15 @@ missing = "A mark on links that have no prepared passage yet; axes a visitor can
   path = "outputs/axes/strip_letters_as_picture_vs_plain_text.png"
   kind = "image"
   evidence = "model output"
-  caption = "A text-defined axis in SigLIP 2: 'letters and words arranged to form a picture' minus 'a page of plain printed text'. Calligrams rank highest, printed and manuscript pages lowest. Score gaps are small (about 0.12 end to end)."
+  caption = "A text-defined axis in SigLIP 2: 'letters and words arranged to form a picture' minus 'a page of plain printed text'. Calligrams fill most of the top, printed and manuscript pages most of the bottom; a newsreel poster and a bus-depot frame break the pattern. Score gaps are small (about 0.12 end to end)."
+  wide = true
 
   [[ideas.pieces]]
   path = "outputs/axes/strip_sculpture_vs_painting.png"
   kind = "image"
   evidence = "model output"
   caption = "'A photograph of a sculpture' minus 'a painting': newsreel sculpture shots rank highest, painted portraits and illuminated pages lowest."
+  wide = true
 
 [[ideas]]
 slug = "what-the-model-forgets"
