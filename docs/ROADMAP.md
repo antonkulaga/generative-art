@@ -47,15 +47,6 @@ and a limitations note each; `outputs/review/COMPARISON.md`.
 Two picked (RM9, RM10), the lead's choice; a third only if a seat has a free hour before the fourth. Not picked: a
 static 3D reinterpretation of one work (a second heavy model beside the world model of RM4).
 
-## RM11 — JEPA as a third encoder, and axes the visitor can drag
-
-**State:** building · **Owner:** lead (a child agent, branch `build/axes`)
-
-The maintainer asked for JEPA, text+image models and disentangled dimensions to play with. First probe, no training:
-I-JEPA beside the two encoders with their agreement measured, text-defined axes in SigLIP 2's shared space, a date
-axis tested on held-out films, and how independent the axes are. A short fine-tune only if the probe shows a gap it
-would close.
-
 ## RM8 — The demo and the review pack
 
 **State:** urgent, last hour · **Owner:** lead

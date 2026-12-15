@@ -169,6 +169,9 @@ point lists it here, with what it does, in the same commit. Every entry point is
 - `uv run python -m generative_art.correspondence.run --a A --b B --out DIR --frames 49`: a passage warped along
   matched patches of the frozen visual encoder, labelled as not generated; frames, a clip, the match picture, a
   contact sheet against the crossfade and `run.json`.
+- `uv run python -m generative_art.axes.run --manifest M --out outputs/axes/axes.json`: agreement between the encoders
+  (mutual neighbours, linear CKA), axes defined by pairs of text prompts in SigLIP 2's shared space with a strip per
+  axis, and a date regression tested with whole films held out; written to `axes.json`.
 - `GENART_ROOT` names the checkout whose `data/media/`, `cache/` and `outputs/` are used; a worktree sets it.
 - `RUN_SLOW=1 uv run pytest -m slow`: the tests that load real model weights.
 

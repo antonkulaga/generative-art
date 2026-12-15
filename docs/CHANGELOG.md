@@ -4,6 +4,15 @@ Newest first.
 
 ## Unreleased
 
+- RM11 done, without training: I-JEPA ViT-H/14 is a third encoder (aspect kept, no crop); the three encoders agree
+  well above chance on the 63 works (mutual 5-neighbour overlap 0.43 to 0.54, chance 0.08; linear CKA 0.78 to 0.88),
+  much of it likely frames of one film being neighbours. Text-prompt axes in SigLIP 2's space work for "letters
+  arranged into a picture" and "sculpture or painting"; "handwriting or photograph" and "old or crisp" measure the
+  same thing (r 0.81). A date axis fitted from the embeddings is worse than guessing the median year when whole films
+  are held out (MAE 81 years against 63): it fails, and is marked so. No fine-tune: nothing it would fix showed up.
+- The viewer carries the trainer's three generated passages (LTX-Video 2B 0.9.8 distilled) beside the crossfade and
+  the warp: the calligram to the menorah at seed 43, and the two other pairs as the failures they are (a hard cut, a
+  cut through white).
 - Narration for the demo videos: Qwen3-TTS 1.7B CustomVoice (Apache-2.0, a stock voice, no cloning) on one 11 GB
   card, from the pitch scripts or plain text files, each WAV checked for length, pauses and clipping.
 - Ten rich public-domain paintings, prints and manuscript pages join the manifest (87 records, 73 ready) as
