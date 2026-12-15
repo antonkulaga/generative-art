@@ -280,3 +280,26 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   The maintainer took the remaining rights checks. No external submission.
   Speaker playback and artistic decisions remain open for a future showing.
 - Handback requested in sprint after these checks. Claude alone lands the work.
+
+## After handback, 2026-12-15
+
+- Claude confirmed handback at 21:27 UTC. Reviewed trainer jobs 6885103
+  and 6885104 with MapAnything revision 00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a.
+  Verified all six inputs by hash, inspected the views and sampled both
+  orbits. Inside the Image 650530055 has the scored comparison and sheet.
+  The film uses the first renders aimed at the median point. The sheet
+  uses the predicted camera axes. The trainer's later flight is separate.
+- To repeat, run `uv run --no-sync python outputs/astra-review/mirror/compare.py`
+  with the unrelated and control run directories in that order. In each
+  of three cameras, render each source separately to 480 × 300 with the
+  first focal length scaled to width and multiplied by 0.83. Compare the
+  nearest depths at each occupied reference pixel against both other
+  sources. Count a missing pixel as unmatched. Pool the six ordered pairs.
+  Differences below 5% of the larger depth matched for 0.1% of painting
+  samples and 38.6% of walk samples. Four settings in `check.py` gave
+  0.081–0.151% and 34.18–39.46%. This measures agreement. Geometric accuracy is unknown.
+- Three offline worksheets and three draft PDFs with AI statements were
+  delivered in general chat, 650528201. Editable source bundle and worksheets
+  live in outputs/review/application. The portal showed a login screen.
+  No authenticated fields were copied. The published deadline converted to
+  00:55 in Bucharest on 15 December, already past when checked.

@@ -4,6 +4,13 @@ Newest first.
 
 ## Unreleased
 
+- A private [MapAnything](https://huggingface.co/facebook/map-anything-apache) comparison shows the three
+  unrelated paintings breaking apart as the camera moves. At a 5% depth tolerance, 0.1% of visible pixel
+  comparisons matched, against 38.6% for three frames of the winter walk. The screenshot and 12-second
+  scored film are in the Inside the Image topic. The result describes only those two examples.
+- Three editable worksheets and draft PDFs with AI statements are in `outputs/review/application`.
+  The worksheets follow the public call. The login screen prevented comparison with the submission form.
+
 - The private review pack is complete. Extract `outputs/review/art-review.zip` and open `art-review/START.md`
   or `art-review/demo/index.html`. The selection includes three interactive sites, eight gallery films and
   the revised one-minute edit, the three proposal sets and a record of the checks and failed attempts.
