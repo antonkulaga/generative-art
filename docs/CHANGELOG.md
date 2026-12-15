@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- `data/MANIFEST.jsonl`, first 21 records ready to process: 15 frames from two Sound & Vision newsreels labelled
+  free of known copyright restrictions, 6 public-domain calligrams and pattern poems from Wikimedia Commons. Links
+  and rights only; the media stay under the ignored `data/media/`. The shortlist is still being inspected.
 - Astra joins Claude as co-lead and independently reviews changes and demo evidence. Claude keeps the plan and lands commits.
 
 - The Python project: `pyproject.toml` (Python 3.12, managed by `uv`), the empty package `src/generative_art/` with its
