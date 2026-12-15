@@ -145,3 +145,91 @@ main { display: grid; grid-template-columns: 1fr var(--panel-w); min-height: 0; 
 #methods.balance { display: flex; align-items: center; gap: 12px; padding: 5px 16px; border-radius: 999px; }
 #methods.balance .bal-end { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
 #balance { width: 220px; accent-color: var(--ink); }
+
+/* ---------- Study / Exhibition toggle (both modes) ---------- */
+#hdr-right { display: flex; align-items: center; gap: 18px; }
+#modes { display: flex; gap: 0; font-size: 12.5px; letter-spacing: .03em; }
+#modes button { background: none; border: 0; color: var(--ink-3); padding: 4px 8px; cursor: pointer; }
+#modes button + button { border-left: 1px solid var(--line); }
+#modes button[aria-pressed="true"] { color: var(--ink); }
+#modes button:hover { color: var(--ink); }
+#foot-fonts { color: var(--ink-3); }
+body:not(.exhibition) .ex-only { display: none !important; }
+
+/* ---------- Exhibition ---------- */
+/* OFL fonts bundled with the site (fonts/, each beside its OFL.txt); never fetched from a font service */
+@font-face { font-family: "EB Garamond"; src: url("fonts/ebgaramond/EBGaramond-VF.ttf") format("truetype"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/sourcesans3/SourceSans3-VF.ttf") format("truetype"); font-weight: 200 900; font-style: normal; font-display: swap; }
+
+body.exhibition {
+  --ground: #141312; --ex-side: clamp(200px, 19vw, 360px); --gold: #d3a453; --gold-dim: #8a6d3a;
+  font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; background: var(--ground);
+}
+body.exhibition header#top { border-bottom: 0; padding: 26px 40px 10px; }
+body.exhibition .brand-title { display: none; }
+body.exhibition .brand-ex { font-family: "EB Garamond", Georgia, serif; font-size: 25px; letter-spacing: .01em; color: var(--ink); white-space: nowrap; }
+body.exhibition.playing #crumbs, body.exhibition.playing #methods { display: none; }
+body:not(.playing) #ex-map, body:not(.playing) #info { display: none !important; }
+.quiet-link { background: none; border: 0; color: var(--ink-2); font-size: 13.5px; letter-spacing: .03em; cursor: pointer; padding: 2px 4px; }
+.quiet-link:hover, .quiet-link[aria-expanded="true"] { color: var(--ink); }
+body.exhibition #foot { border-top: 0; padding: 8px 40px 14px; font-size: 11.5px; }
+body.exhibition.playing #foot-method { display: none; }
+body.exhibition.playing main { grid-template-columns: 1fr; }
+body.exhibition.playing #panel, body.exhibition.playing #legend, body.exhibition.playing #notice { display: none; }
+
+body.exhibition #player {
+  background: var(--ground); padding: 8px 40px 10px;
+  grid-template-columns: var(--ex-side) minmax(0, 1fr) var(--ex-side);
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "a stage b" "path path path" "quiet quiet quiet" "row row row" "hint hint hint";
+}
+body.exhibition #caption, body.exhibition #controls { display: none; }
+body.exhibition #stage { grid-area: stage; background: transparent; overflow: visible; margin: 0 2vw; }
+body.exhibition .layer { inset: 3% 0 4%; height: 93%; background: transparent; filter: drop-shadow(0 22px 34px rgba(0,0,0,.6)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+body.exhibition #seam {
+  top: auto; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap;
+  font-size: 10.5px; letter-spacing: .14em; color: var(--ink-2); background: rgba(20,19,18,.7); padding: 2px 10px;
+}
+
+.ex-end { margin: 0; align-self: center; justify-self: center; text-align: center; width: calc(var(--ex-side) - 24px); }
+#exA { grid-area: a; } #exB { grid-area: b; }
+.ex-frame { display: inline-block; padding: 7px; border: 1px solid #4b4538; background: #0f0e0d; transition: border-color .4s; }
+.ex-end.here .ex-frame { border-color: var(--gold-dim); }
+.ex-frame img { display: block; max-width: calc(var(--ex-side) - 64px); max-height: 32vh; object-fit: contain; }
+.ex-end figcaption { margin-top: 16px; display: flex; flex-direction: column; gap: 5px; }
+.ex-title { font-family: "EB Garamond", Georgia, serif; font-size: 19px; line-height: 1.22; color: var(--ink); }
+.ex-meta { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+
+#expath { grid-area: path; position: relative; height: 34px; margin: 22px calc(var(--ex-side) / 2) 0; cursor: pointer; touch-action: none; outline: none; }
+#expath .ex-track, #expath .ex-fill { position: absolute; top: 50%; left: 0; height: 1.5px; transform: translateY(-50%); }
+#expath .ex-track { right: 0; background: #47443d; }
+#expath .ex-fill { background: var(--gold); width: 0; }
+#expath .ex-ring { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--ground); transform: translate(-50%, -50%); }
+#expath .ex-ring.a { left: 0; } #expath .ex-ring.b { left: 100%; }
+#expath .ex-knob { position: absolute; top: 50%; left: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--gold); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(211,164,83,.12); }
+#expath[data-t="0"] .ex-knob, #expath[data-t="1"] .ex-knob { width: 13px; height: 13px; }
+#expath:focus-visible .ex-knob { box-shadow: 0 0 0 4px rgba(211,164,83,.35); }
+
+#quiet { grid-area: quiet; text-align: center; margin-top: 14px; font-size: 15px; letter-spacing: .05em; color: var(--ink-2); }
+#quiet.q-arch { color: var(--ink); }
+#quiet.q-gen { color: var(--gold); }
+#quiet.q-comp { color: var(--prepared); }
+#exrow { grid-area: row; display: flex; justify-content: center; align-items: baseline; gap: 22px; margin-top: 10px; font-size: 13px; }
+#explay { background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; font-size: 13px; letter-spacing: .06em; text-transform: lowercase; }
+#explay::before { content: "\25B8\00a0"; color: var(--gold); }
+body.exhibition #passages { padding: 0; gap: 16px; }
+body.exhibition #passages button { border: 0; border-radius: 0; padding: 0 0 2px; background: none; color: var(--ink-3); font-size: 13px; letter-spacing: .04em; }
+body.exhibition #passages button:hover { color: var(--ink); }
+body.exhibition #passages button[aria-pressed="true"] { background: none; color: var(--ink); border-bottom: 1px solid var(--gold); }
+#exhint { grid-area: hint; text-align: center; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em; }
+
+#infopanel {
+  position: absolute; top: 4px; right: 40px; width: 380px; max-height: calc(100% - 20px); overflow-y: auto; z-index: 20;
+  background: #1c1b19; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0,0,0,.55); padding: 16px 18px; font-size: 12.5px;
+}
+#infopanel[hidden] { display: none !important; }
+#infopanel .info-h { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-2); margin-bottom: 10px; }
+#infopanel dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; margin: 0; }
+#infopanel dt { color: var(--ink-3); }
+#infopanel dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+#infopanel .info-foot { color: var(--ink-3); font-size: 11.5px; line-height: 1.45; margin: 12px 0 0; }

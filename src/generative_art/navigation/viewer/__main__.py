@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--graph", required=True, type=Path)
     b.add_argument("--out", required=True, type=Path)
     b.add_argument("--outputs-root", type=Path, default=None, help="extra root for generated frames or clips")
+    b.add_argument("--mode", choices=("study", "exhibition"), default="study",
+                   help="the screen the site opens on; ?mode= in the URL overrides it")
     s = sub.add_parser("serve", help="serve a built site on 127.0.0.1")
     s.add_argument("--dir", required=True, type=Path)
     s.add_argument("--port", type=int, default=8765)
@@ -34,11 +36,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "build":
         try:
-            info = build_site(args.graph, args.out, args.outputs_root)
+            info = build_site(args.graph, args.out, args.outputs_root, mode=args.mode)
         except (GraphError, FileNotFoundError) as exc:
             print(f"refused: {exc}", file=sys.stderr)
             return 2
-        print(f"built {info['out']}: {info['nodes']} nodes, {info['edges']} edges")
+        print(f"built {info['out']}: {info['nodes']} nodes, {info['edges']} edges, opens in {info['mode']} mode")
     elif args.cmd == "serve":
         if not (args.dir / "index.html").exists():
             print(f"refused: {args.dir}/index.html does not exist; run build first", file=sys.stderr)

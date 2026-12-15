@@ -10,9 +10,18 @@
 <header id="top">
   <div class="brand">
     <span class="brand-title">Archive map</span>
+    <span class="brand-ex ex-only">Between the Works</span>
     <nav id="crumbs" aria-label="Path walked"></nav>
   </div>
-  <div id="methods" role="radiogroup" aria-label="Similarity method"></div>
+  <div id="hdr-right">
+    <div id="methods" role="radiogroup" aria-label="Similarity method"></div>
+    <button id="ex-map" class="quiet-link ex-only" type="button" title="Back to the map (Esc)">map</button>
+    <button id="info" class="quiet-link ex-only" type="button" aria-expanded="false" aria-controls="infopanel" title="What this is, technically">(i)</button>
+    <div id="modes" role="group" aria-label="Screen">
+      <button type="button" data-mode="study" aria-pressed="true">Study</button>
+      <button type="button" data-mode="exhibition" aria-pressed="false">Exhibition</button>
+    </div>
+  </div>
 </header>
 <main>
   <section id="mapwrap" aria-label="Map of the archive">
@@ -27,6 +36,7 @@
     </div>
     <div id="notice" hidden></div>
     <section id="player" hidden aria-label="Transition player">
+      <figure id="exA" class="ex-end ex-only"><div class="ex-frame"><img alt=""></div><figcaption><span class="ex-title"></span><span class="ex-meta"></span></figcaption></figure>
       <div id="stage">
         <img id="layerA" class="layer" alt="">
         <img id="layerB" class="layer" alt="">
@@ -34,6 +44,15 @@
         <video id="layerV" class="layer" muted playsinline preload="auto" hidden></video>
         <div id="seam" hidden></div>
       </div>
+      <figure id="exB" class="ex-end ex-only"><div class="ex-frame"><img alt=""></div><figcaption><span class="ex-title"></span><span class="ex-meta"></span></figcaption></figure>
+      <div id="expath" class="ex-only" role="slider" tabindex="0" aria-label="Position along the passage, from one original to the other" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+        <span class="ex-track"></span><span id="exfill" class="ex-fill"></span>
+        <span class="ex-ring a"></span><span class="ex-ring b"></span><span id="exknob" class="ex-knob"></span>
+      </div>
+      <div id="quiet" class="ex-only" aria-live="polite"></div>
+      <div id="exrow" class="ex-only"><button id="explay" type="button" title="Play from one original to the other and back (Space)">Play</button></div>
+      <div id="exhint" class="ex-only">drag along the path, or use the arrow keys &middot; the two ends are always the untouched originals</div>
+      <aside id="infopanel" class="ex-only" hidden aria-label="Technical label"></aside>
       <div id="passages" role="group" aria-label="Passage" hidden></div>
       <div id="caption" aria-live="polite"></div>
       <div id="controls">
@@ -60,8 +79,9 @@
     </div>
   </aside>
 </main>
-<footer id="foot"></footer>
+<footer id="foot"><span id="foot-method"></span> <span id="foot-fonts">Type: EB Garamond and Source Sans 3, both under the SIL Open Font License 1.1, bundled with this site (fonts/).</span></footer>
 <script src="data.js"></script>
+<script src="mode.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>
