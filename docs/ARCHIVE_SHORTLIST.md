@@ -1,7 +1,7 @@
 # Archive shortlist
 
 The records chosen from `data/MANIFEST.jsonl` for the prototype and the three proposals, each looked at as an image
-and not only read as metadata. The manifest holds 87 records: 63 ready to process and
+and not only read as metadata. The manifest holds 87 records: 73 ready to process and
 14 reference-only. No media is in this repository; the links below lead to each source.
 
 Looked at on 2026-12-15 by the presenter seat and three child agents. The readings of form and the pairings are the
