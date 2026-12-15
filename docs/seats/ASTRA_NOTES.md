@@ -309,3 +309,7 @@ The lead keeps the plan and lands changes. The presenter delivered the pairs in 
   reviewed cut and decoded both tracks. Combined running time 4 min 36 s.
   Update the same post with the latest-videos key. In outputs/astra-review,
   latest-videos.md holds the attachments and topic-links.md the discussions.
+- Request 650532822 cancelled by the maintainer in 650534201 after the
+  deadline check. I reported the PO.EX choice and verified the prototype
+  video in Drive. The two-page proposal remains local. Nothing was
+  submitted to CMT. No further work or decision is pending for Astra.
