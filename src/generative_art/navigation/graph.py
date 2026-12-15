@@ -115,6 +115,10 @@ def attach_passage(graph: dict, a: str, b: str, passage: dict) -> int:
     """
     if passage.get("kind") not in PASSAGE_KINDS:
         raise ValueError(f"passage kind must be one of {PASSAGE_KINDS}, got {passage.get('kind')!r}")
+    # the work the frames start from: edges store their ends sorted, a passage's frames run from `a` as given
+    passage = {**passage, "start": passage.get("start") or a}
+    if passage["start"] not in (a, b):
+        raise ValueError(f"passage start {passage['start']!r} is neither {a!r} nor {b!r}")
     a, b = sorted((a, b))
     n = 0
     for e in graph["edges"]:

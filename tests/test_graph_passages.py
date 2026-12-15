@@ -35,14 +35,15 @@ def test_attach_reaches_every_edge_of_the_pair_and_only_those(graph_path: Path):
     g = json.loads(graph_path.read_text())
     a, b = pair_with_most_edges(g)
     p = {"kind": "computed", "method": "warp", "label": "Computed (not generated)", "frames_dir": "/x"}
-    n = attach_passage(g, b, a, p)  # order of the ends does not matter
-    changed = {i for i, e in enumerate(g["edges"]) if p in (e.get("transitions") or [])}
+    n = attach_passage(g, b, a, p)  # order of the ends does not matter for which edges; it is the passage's start
+    q = {**p, "start": b}
+    changed = {i for i, e in enumerate(g["edges"]) if q in (e.get("transitions") or [])}
     pair = {i for i, e in enumerate(g["edges"]) if {e["a"], e["b"]} == {a, b}}
     assert changed == pair and n == len(pair)
     for i in pair:
         assert g["edges"][i]["transition"]["kind"] == "crossfade"  # the default stays first
-    attach_passage(g, a, b, p)
-    assert all(g["edges"][i]["transitions"].count(p) == 1 for i in pair)
+    attach_passage(g, b, a, p)
+    assert all(g["edges"][i]["transitions"].count(q) == 1 for i in pair)
     with pytest.raises(KeyError):
         attach_passage(g, a, a + "-nope", p)
     with pytest.raises(ValueError):
@@ -57,7 +58,7 @@ def test_rebuild_carries_passages_and_names_what_it_drops(graph_path: Path):
     attach_passage(g, a, b, p)
     kept, dropped = carry_passages(g, fresh)
     assert dropped == [] and kept == 1
-    assert prepared_passages(fresh) == prepared_passages(g) == {(a, b): [p]}
+    assert prepared_passages(fresh) == prepared_passages(g) == {(a, b): [{**p, "start": a}]}
     gone = copy.deepcopy(fresh)
     gone["edges"] = [e for e in gone["edges"] if {e["a"], e["b"]} != {a, b}]
     for e in gone["edges"]:
@@ -97,3 +98,17 @@ def test_attach_default_takes_only_numbered_frames(graph_path: Path, tmp_path: P
                  "--frames-dir", str(d), "--label", "L", "--run-id", "r2"]) == 0
     got = prepared_passages(json.loads(graph_path.read_text()))[tuple(sorted((a, b)))]
     assert [t["n_frames"] for t in got if t["run_id"] == "r2"] == [n]
+
+
+def test_attach_records_the_start_work_and_refuses_a_stranger(graph_path: Path):
+    from generative_art.navigation.graph import attach_passage
+
+    g = json.loads(graph_path.read_text())
+    a, b = pair_with_most_edges(g)
+    hi, lo = max(a, b), min(a, b)
+    attach_passage(g, hi, lo, {"kind": "computed", "frames_dir": "x", "run_id": "s"})
+    got = prepared_passages(g)[(lo, hi)]
+    assert [t["start"] for t in got if t["run_id"] == "s"] == [hi]
+    import pytest as _pt
+    with _pt.raises(ValueError):
+        attach_passage(g, a, b, {"kind": "computed", "frames_dir": "x", "start": "nobody"})

@@ -199,3 +199,31 @@ def test_crossfade_midpoint_is_the_mean_of_its_ends(browser, tmp_path: Path):
     assert np.abs(a - b).mean() > 5, "fixture ends must differ for the check to mean anything"
     err = np.abs(mid - (a + b) / 2)
     assert np.percentile(err, 99) <= 3, f"midpoint departs from the mean of its ends: p99 {np.percentile(err, 99):.1f}"
+
+
+def test_passage_plays_from_the_work_its_frames_start_at(browser, tmp_path: Path):
+    """Edges store their ends sorted; a passage made from the edge's b to its a must still start at b. A review
+    found both portrait passages playing backwards because the viewer reversed by the edge's sorted order."""
+    import json
+
+    from generative_art.navigation.graph import attach_passage
+
+    gp = make_fixture(tmp_path / "fx")
+    g = json.loads(gp.read_text())
+    e = next(e for e in g["edges"] if e["source"] == "model" and e["method"] == "dinov3")
+    attach_passage(g, e["b"], e["a"], {"kind": "computed", "method": "warp", "frames_dir": "media/frames_synthetic",
+                                       "frames_glob": "0*.png", "run_id": "rev", "label": "Test warp (not generated)"})
+    gp.write_text(json.dumps(g))
+    site = tmp_path / "site"
+    build_site(gp, site)
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto((site / "index.html").as_uri())
+    page.wait_for_function("window.VIEWER !== undefined")
+    i = page.evaluate(f"window.GRAPH.edges.findIndex(x => x.a === {e['a']!r} && x.b === {e['b']!r} && x.method === 'dinov3')")
+    files = page.evaluate(f"window.GRAPH.edges[{i}].transitions[1].frames")
+    assert page.evaluate(f"window.GRAPH.edges[{i}].transitions[1].start") == e["b"]
+    for frm, to, first in ((e["b"], e["a"], files[0]), (e["a"], e["b"], files[-1])):
+        page.evaluate(f"window.VIEWER.select({frm!r}, true); window.VIEWER.openPair({frm!r}, {to!r})")
+        page.evaluate("window.VIEWER.setPassage(1, 0.01)")
+        assert page.evaluate("window.VIEWER.state.frames[0]") == first
+        assert page.locator("#layerF").get_attribute("src") == first

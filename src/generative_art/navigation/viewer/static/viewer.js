@@ -407,7 +407,6 @@
     var A = byId[a], B = byId[b];
     $("layerA").src = A.src || ""; $("layerB").src = B.src || "";
     $("layerA").alt = show(A.title) || UNKNOWN; $("layerB").alt = show(B.title) || UNKNOWN;
-    state.reversed = (e.a !== a);
     var host = $("passages"); host.textContent = "";
     var P = passagesOf(e);
     host.hidden = P.length < 2;
@@ -427,6 +426,8 @@
     var P = passagesOf(edges[state.edge]);
     state.pk = Math.max(0, Math.min(P.length - 1, k));
     var tr = P[state.pk];
+    // a prepared passage's frames run from its `start` work; an older file without it runs from the edge's a
+    state.reversed = (tr.start || edges[state.edge].a) !== state.from;
     state.frames = null;
     var V = $("layerV");
     $("layerF").hidden = true; V.hidden = true; V.removeAttribute("src");

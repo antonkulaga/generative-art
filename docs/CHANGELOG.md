@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- A prepared passage records the work its frames start from (`start`), and the viewer plays it from there. Both portrait
+  passages had played backwards: edges store their ends sorted, and the viewer reversed by that order (an independent
+  review found it; the new browser test fails on the old logic).
 - The demo and review pack: `configs/demo.toml` lists the ideas and the pieces picked for each, every piece with one of
   the four evidence labels; `python -m generative_art.demo build` writes `outputs/demo/index.html` with the viewer site
   beside it. A first pick of 21 pieces over the five ideas, each looked at; the final cut is an edit of that file.
