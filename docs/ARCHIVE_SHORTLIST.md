@@ -1,7 +1,7 @@
 # Archive shortlist
 
 The records chosen from `data/MANIFEST.jsonl` for the prototype and the three proposals, each looked at as an image
-and not only read as metadata. The manifest holds 77 records: 63 ready to process and
+and not only read as metadata. The manifest holds 87 records: 63 ready to process and
 14 reference-only. No media is in this repository; the links below lead to each source.
 
 Looked at on 2026-12-15 by the presenter seat and three child agents. The readings of form and the pairings are the
@@ -266,15 +266,28 @@ All three use ready-to-process records, so they can run today. Each names the re
    Nothing links them but a curl; an encoder is not expected to propose this link. It stands in for the letter
    cross from Ana Hatherly's anthology of visual texts to *Aranha* (Salette Tavares).
 
-## The single work for the world model
+## The works for the world model
 
-- **First run:** `nisv-23f7dfca-t0081`, a painted triptych on a white plinth in a bright, empty exhibition room. The
-  floor, the walls and a corner are visible, so a camera move has something to hold on to. This run shows whether
-  the model works at all.
-- **Second run, if the first is readable:** `open-apollinaire-paysage`, four letter figures (a house, a tree, smoke,
-  two lovers) on open white. This is the case the proposal "Inside the Image" is about: a flat page of letters
-  entered as if it were a space. It stands in for *Edifício* (E. M. de Melo e Castro), whose crossing rows of
-  "ferro" and "cimento" read as a scaffold.
+Revised at 17:50 UTC on the maintainer's word: "when you build world models please make sure you select the most
+rich and visually pleasing art arhicves". Ten public-domain works were added to the manifest for this, each looked
+at, its licence read from its own Commons or Met record. In order of the first runs (the presenter seat's
+provisional reading, not the artist's):
+
+1. `open-bruegel-hunters-in-the-snow` (Pieter Bruegel the Elder, Kunsthistorisches Museum): walkable ground, the
+   hunters lead the eye down into the valley and onto the ice.
+2. `open-limbourg-tres-riches-heures-octobre` (the Limbourg brothers, Musée Condé): letters and a calendar arc above a
+   field, a river and a castle, the bridge from a page of text to a space. Only 1140x1900.
+3. `open-bruegel-tower-of-babel` (Kunsthistorisches Museum): a spiral ramp to climb, a harbour behind.
+4. Alternates: `open-piranesi-carceri-drawbridge` (architecture made of line), `open-anon-kells-chi-rho` (a page
+   that is all letter), `open-anon-surah-hud-ship` (a ship drawn in calligraphy, Astra's pick, CC BY-SA 3.0 IGO).
+
+Two passages between worlds to try once single walks exist: Piranesi's prison to the Tower of Babel (arches and
+stairs from inside, then the arched tower from outside); the Hereford map to the October page (a world drawn as
+words, then a landscape under a calendar of words). Yume cannot be steered to a second work, so a passage between
+worlds is the last frame of one walk joined to the first frame of the next by the keyframe model, labelled as such.
+
+The earlier picks stay as engineering tests: `nisv-23f7dfca-t0081`, an empty 1949 exhibition room, and
+`open-apollinaire-paysage`, the typeset calligram that the proposal "Inside the Image" is about.
 
 ## Not chosen, and why
 

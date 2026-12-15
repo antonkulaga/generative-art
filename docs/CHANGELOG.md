@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- Ten rich public-domain paintings, prints and manuscript pages join the manifest (87 records, 73 ready) as
+  starting images for the world model, on the maintainer's word; the shortlist ranks them.
 - The correspondence warp is attached as a computed passage to the presenter's two other pairs as well. Between the
   portrait drawn in writing and a painted portrait filmed in 1937, 130 patches match and the oval frame travels into
   the painted one; between the carved head and the spiral snail, 17 match and it is close to a crossfade (the lead's
