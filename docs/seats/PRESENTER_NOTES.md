@@ -22,22 +22,21 @@ State as of 2026-12-15 17:00 UTC (sprint 16:51 to 21:51 UTC; packaging only from
   three drafts are two pages before figures, so figures need cuts.
 - The account's weekly quota stood at 98 % at 17:09 UTC: a session may stop without warning; keep these notes current.
 
-## Each concept, 17:45 UTC
-- **What the Model Forgets**: draft 2, two pages with figures (Hrabanus 30-pass strip, model output; room diagram,
-  concept). Visuals: pass strips, a pass 0/5/30 detail, a restoring-hand mock-up. Lacks: generated in-between
-  frames or image-to-image regeneration, encoder neighbour sheets, any interactive slider. Posted in its topic.
-- **Between the Works**: draft 2, two pages with figures (map crop, prototype capture; Luther neighbours under the
-  two encoders, model output). Visuals: three baseline crossfade sheets. Lacks: every generated passage (LTX reruns
-  in bf16 running, trainer); Astra records the walkthrough video Anton asked for.
-- **Inside the Image**: draft 1 with records; visuals are concept only (room diagram, a 12 s camera move over
-  "Paysage", nothing generated). Lacks: the world-model run, blocked on 16 GB (trainer asked Anton). Posted in its
-  topic.
+## Each concept, 17:50 UTC
+- **What the Model Forgets**: draft 3, two pages (Hrabanus 30-pass strip; room diagram). Evidence: autoencoder
+  passes, encoder drift (`visuals/encoder_drift/`: DINOv3 keeps the source first, SigLIP 2 re-files it), a
+  restoring-hand mock-up. Challenge now A2 then B2 (Astra's review). Lacks: generated in-between frames on purpose,
+  the map movement, the slider.
+- **Between the Works**: draft 3, two pages (map crop; pair 1 storyboard). One generated passage works (pair 1);
+  pairs 2 and 3 cut (trainer reruns them). `visuals/pair1_presentation.mp4` (14 s). Astra made a 31 s walkthrough
+  over the warp and narration scripts in `outputs/astra-review/`; the trainer makes the speech audio.
+- **Inside the Image**: draft 1; concept only (room diagram, 12 s camera move over "Paysage"). Ten rich works added
+  for the world model (d242d3e): Hunters in the Snow first. Yume waits on a 40 GB card freed by the genomics seats.
 
 ## Open, in order
-1. Generated clips from the trainer: the Between the Works figure 2 and pitch, a 10 to 20 s presentation clip.
-2. Yume run or its documented failure: Inside the Image figures and draft 2.
-3. From 20:51 UTC: PDFs looked at page by page, a cold reader per draft, `outputs/review/COMPARISON.md`, the demo
-   selection to the lead (strong, promising, unresolved).
+1. Yume output or its failure: Inside the Image draft 2, storyboard, figures.
+2. Cold readers on the three drafts; fix contradictions, list the rest for the person.
+3. From 20:51 UTC: PDFs looked at page by page, `outputs/review/COMPARISON.md`, the demo selection to the lead.
 
 ## To file, unattended
 - `avatar --draw` fails here: "failed to load workspace requirements: invalid input parameter" (the trainer hit
