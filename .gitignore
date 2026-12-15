@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# generative-art: media, caches and generated outputs stay on disk (CLAUDE.md §3, DECISIONS D4)
+/data/media/
+/cache/
+/outputs/
+/HANDOFF.md
+/AUTONOMOUS_LOOPS.md
+*.safetensors
+*.ckpt
+*.pt
+*.pth
