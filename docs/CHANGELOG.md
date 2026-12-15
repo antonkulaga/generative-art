@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased
 
+- The private demo explains which steps run in code and which use model weights. Its map has 73 images and 472 stored links.
+  The pick-list uses the Exhibition preview from build/exhibition, two scripted concept visualizations (a sphere and a
+  loop through three painted arches), and a film about repeated autoencoder passes. All media stays in ignored outputs.
+- The shortlist, three endpoint trials, first real world-model walks, warp and encoder balance have left the open plan.
+  The two world-to-world joins cut between images. The separate nested loop demonstrates a scripted route.
+
 - The date axis: a range such as 1910-1915 is no longer read as 1910, and Spearman's rho gives tied years their average
   rank (59 dates hold 19 distinct years). Both found by the co-lead's review; each test fails on the old code. The
   axis still fails as before.

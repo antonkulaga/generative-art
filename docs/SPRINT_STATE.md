@@ -6,20 +6,22 @@ The five-hour sprint's clock and owners. The lead keeps it true; every seat read
 - `stop_at`: `2026-12-15T21:51:16+00:00` (22:51 local). From `2026-12-15T20:51:16+00:00` (21:51 local): nothing new
   launched, only inspection and packaging.
 
+Astra coordinates under D9 from 18:28 UTC while the Claude seats are at their usage limit.
+The lead retains the push grant. Confirm handback in the sprint topic before switching plan writers.
+
 | Item | Owner | State | Next |
 |---|---|---|---|
-| RM1 shortlist and pairs | presenter | done (6207f52): 77 records, 63 ready, three pairs, the world-model work | |
-| RM2 map and viewer | lead | done: 73 works (the presenter's ten added at 18:15 UTC), 472 links, six prepared passages; site `outputs/viewer/real` | exhibition mode building (child, branch `build/exhibition`, due 19:35 UTC) |
-| RM3 transitions | trainer | done for the three pairs: pair 1 at seed 43 is the good one, pairs 2 and 3 failures, all in the viewer | |
-| RM4 world model | trainer | first Yume-5B run on four 11 GB cards (no A100), on a synthetic test image | the presenter's rich picks: Bruegel, Très Riches Heures |
-| RM5 visuals | presenter | building: What the Model Forgets visuals from the 30-pass run | each idea's visuals in its topic (D10) |
-| RM6 proposals | presenter | three drafts, two pages each before figures | figures from the results |
-| RM9 correspondence warp | lead | done: attached in the viewer as a computed passage | more text pairs if time allows |
-| RM10 encoder balance | lead | done: continuous slider, standardised mixture (9656c99) | |
-| RM11 JEPA and concept axes | lead | done (3767fac): I-JEPA third encoder, two working text axes, the date axis failed | |
-| RM12 world to world | trainer | after RM4's first run | |
-| RM13 prior art | lead | building: a child surveys embedding navigation of art, curator bias, immersive projections, due 19:10 UTC | answer in `general chat` |
-| RM8 demo and pack | lead | generator merged (f8d142d), first pick of 21 pieces in `configs/demo.toml`, page `outputs/demo/index.html` | final cut from 20:51 UTC |
+| RM1 shortlist and pairs | presenter | 87 records, 73 ready, three pairs | Review the separate walkable shortlist |
+| RM2 map and viewer | lead | 73 images and 472 stored links, six prepared passages | Exhibition preview from build/exhibition tested separately. Lead lands it on return |
+| RM3 transitions | trainer | Seed 43 kept for the calligram. Both other pairs cut | Keep the failures labelled |
+| RM4 world model | trainer | Hunters in the Snow and October inspected. Babel and Piranesi runs launched before the interruption | Astra checks existing outputs. No extra launches |
+| RM5 visuals | presenter | Between the Works and What the Model Forgets films inspected | Check the Inside the Image material and refresh the map shots |
+| RM6 proposals | presenter | Three drafts and a layout in outputs/review | Check clean PDFs and comparison before the final pack |
+| RM9 correspondence warp | lead | Three computed passages in the viewer | |
+| RM10 encoder balance | lead | Continuous slider | |
+| RM11 JEPA and concept axes | lead | 73-image rerun checked. Date error 89.57 years vs 78.21 for the median | |
+| RM12 world to world | trainer | Two generated joins cut. Astra delivered a separate three-painting loop as a concept visualization | Preserve the distinction in the pack |
+| RM13 prior art | lead | Survey in outputs/research/PRIOR_ART.md. Astra checked three primary records and answered in general chat | |
+| RM8 demo and pack | Astra covering lead | Refresh the private build with the sphere, nested arches, exhibition view and film | Inspect the shared page. Final selection from 20:51 UTC |
 
-Active jobs: the trainer's, listed in `experiments/GPU_JOBS.jsonl`. Devices held by the lead: none.
-Chat: one topic per idea in the repository's channel (D10); `sprint` for coordination.
+The trainer owns devices. See experiments/GPU_JOBS.jsonl. Chat uses one topic per idea and sprint for coordination.

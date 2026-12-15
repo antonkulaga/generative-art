@@ -6,26 +6,6 @@ owner. A done item leaves this file; `docs/CHANGELOG.md` says what landed.
 The five-hour sprint of the maintainer's briefs (`HANDOFF.md`, `AUTONOMOUS_LOOPS.md`; DECISIONS D1 to D7). The
 clock is in `docs/SPRINT_STATE.md`. All items are decided; none waits on the maintainer.
 
-## RM1 — Archive shortlist, manifest and the three pairs (loop A)
-
-**State:** urgent · **Owner:** presenter
-
-About 12 inspected records with permission status, `data/MANIFEST.jsonl`, `docs/ARCHIVE_SHORTLIST.md`, three
-transition pairs and one work for the world model. Everything else waits on it: done within 45 minutes.
-
-## RM3 — Endpoint-conditioned generated transitions (loop C)
-
-**State:** urgent, after RM1's pairs · **Owner:** trainer
-
-One keyframe-conditioned generator benchmarked on one cheap pair, then the three pairs; each clip beside its
-baseline, with run metadata; the useful ones in the viewer.
-
-## RM4 — One artwork explored with a world model (loop D)
-
-**State:** urgent, after RM1's single work · **Owner:** trainer
-
-One or two inspected clips, or a documented failed attempt with a labelled storyboard.
-
 ## RM5 — Proposal visuals for each idea (loop E)
 
 **State:** urgent · **Owner:** presenter
@@ -40,16 +20,9 @@ prototype exists, captions with evidence labels.
 Between the Works, Inside the Image, What the Model Forgets: a two-page proposal, an AI statement, a pitch script
 and a limitations note each; `outputs/review/COMPARISON.md`.
 
-## RM7 — Further ideas explored in parallel (D5)
-
-**State:** urgent · **Owner:** lead
-
-Two picked (RM9, RM10), the lead's choice; a third only if a seat has a free hour before the fourth. Not picked: a
-static 3D reinterpretation of one work (a second heavy model beside the world model of RM4).
-
 ## RM12 — Walking from one work's world into another's
 
-**State:** after RM4's first run · **Owner:** trainer
+**State:** Two joins cut between images. A scripted nesting study is available. Review the existing walks before any further attempt. · **Owner:** trainer
 
 The maintainer: "after you make going into art see if we can have transitions in the worlds between arts". Yume cannot
 be conditioned on a destination image, so a chain: a Yume walk into work A, a first-and-last-frame LTX passage from
