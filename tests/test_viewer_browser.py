@@ -74,3 +74,26 @@ def test_null_metadata_renders_unknown(browser, tmp_path: Path):
     cells = page.locator("#meta dd").all_inner_texts()
     labels = page.locator("#meta dt").all_inner_texts()
     assert dict(zip(labels, cells))["Creator"] == "unknown"
+
+
+@pytest.mark.parametrize("viewport", [(1440, 900), (1920, 1080)])
+def test_every_thumbnail_is_reachable_in_every_layout(browser, tmp_path: Path, viewport):
+    """The element at each thumbnail's centre is that node, in every method's layout, on a dense clustered map."""
+    site = tmp_path / "site"
+    build_site(make_fixture(tmp_path / "fx", n_nodes=48, with_generated=False, clustered=True), site)
+    page = browser.new_page(viewport={"width": viewport[0], "height": viewport[1]})
+    page.goto((site / "index.html").as_uri())
+    page.wait_for_function("window.VIEWER !== undefined")
+    methods = page.evaluate("Object.keys(window.GRAPH.methods)")
+    assert methods
+    for m in methods:
+        page.evaluate(f"window.VIEWER.setMethod({m!r})")
+        page.wait_for_timeout(1000)  # the move animates for 750 ms
+        hidden = page.evaluate(
+            """() => [...document.querySelectorAll('.node')].filter(el => {
+                 const r = el.getBoundingClientRect();
+                 const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                 return !hit || hit.closest('.node') !== el;
+               }).map(el => el.dataset.id)"""
+        )
+        assert hidden == [], f"{m}: covered at centre: {hidden}"

@@ -32,16 +32,61 @@
   }
   function box() {
     var r = $("map").getBoundingClientRect();
-    var pad = 70;
-    return { x0: pad, y0: pad + 4, w: Math.max(r.width - 2 * pad, 1), h: Math.max(r.height - 2 * pad - 40, 1) };
+    var pad = 56;
+    return { x0: pad, y0: pad, w: Math.max(r.width - 2 * pad, 1), h: Math.max(r.height - 2 * pad - 40, 1) };
   }
-  function thumbSize(n) {
+  function thumbBase() {
     // thumbnails shrink as the archive grows, so a few dozen works do not bury each other
     var r = $("map").getBoundingClientRect();
-    var B = Math.round(Math.max(38, Math.min(96, 0.42 * Math.sqrt(r.width * r.height / Math.max(nodes.length, 1)))));
-    var w = n.width, h = n.height;
+    return Math.round(Math.max(30, Math.min(96, 0.4 * Math.sqrt(r.width * r.height / Math.max(nodes.length, 1)))));
+  }
+  function thumbSize(n) {
+    var B = thumbBase(), w = n.width, h = n.height;
     if (!w || !h) return { w: B, h: B };
-    return w >= h ? { w: B, h: Math.round(B * h / w) } : { w: Math.round(B * w / h), h: B };
+    return w >= h ? { w: B, h: Math.max(12, Math.round(B * h / w)) } : { w: Math.max(12, Math.round(B * w / h)), h: B };
+  }
+  // Display-only relaxation: start from the projected positions and push overlapping thumbnails apart.
+  // Deterministic (fixed node order, bounded iterations, no randomness). Links are untouched: they were
+  // computed in each encoder's own space, never from these positions.
+  function relaxed(raw) {
+    var bx = box(), G = 4, P = nodes.map(function (n, i) {
+      var s = thumbSize(n), q = raw[n.id];
+      return { x: bx.x0 + q.x * bx.w, y: bx.y0 + q.y * bx.h, hw: s.w / 2 + G / 2, hh: s.h / 2 + G / 2 };
+    });
+    var r = $("map").getBoundingClientRect();
+    var minX = 8, maxX = r.width - 8, minY = 8, maxY = r.height - 48;
+    for (var it = 0; it < 400; it++) {
+      var moved = false;
+      for (var i = 0; i < P.length; i++) {
+        for (var j = i + 1; j < P.length; j++) {
+          var a = P[i], b = P[j];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var ox = a.hw + b.hw - Math.abs(dx), oy = a.hh + b.hh - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (ox < oy) {
+            var sx = (dx > 0 || (dx === 0 && i < j)) ? 1 : -1;
+            a.x -= sx * ox / 2; b.x += sx * ox / 2;
+          } else {
+            var sy = (dy > 0 || (dy === 0 && i < j)) ? 1 : -1;
+            a.y -= sy * oy / 2; b.y += sy * oy / 2;
+          }
+        }
+      }
+      P.forEach(function (p) {
+        p.x = Math.min(maxX - p.hw, Math.max(minX + p.hw, p.x));
+        p.y = Math.min(maxY - p.hh, Math.max(minY + p.hh, p.y));
+      });
+      if (!moved) break;
+    }
+    var out = {};
+    nodes.forEach(function (n, i) { out[n.id] = { x: (P[i].x - bx.x0) / bx.w, y: (P[i].y - bx.y0) / bx.h }; });
+    return out;
+  }
+  function targets() {
+    var raw = {};
+    nodes.forEach(function (n) { raw[n.id] = target(n); });
+    return relaxed(raw);
   }
 
   // ---------- map ----------
@@ -68,7 +113,6 @@
       b.addEventListener("click", function () { onNodeClick(n.id); });
       host.appendChild(b);
       nodeEls[n.id] = b;
-      state.pos[n.id] = target(n);
     });
   }
   function visibleEdges() {
@@ -81,10 +125,12 @@
   function draw() {
     var bx = box();
     var px = function (p) { return { x: bx.x0 + p.x * bx.w, y: bx.y0 + p.y * bx.h }; };
+    var mapW = $("map").getBoundingClientRect().width;
     nodes.forEach(function (n) {
       var p = px(state.pos[n.id]);
       var el = nodeEls[n.id];
       el.style.left = p.x + "px"; el.style.top = p.y + "px";
+      el.classList.toggle("tip-r", p.x > mapW - 140); el.classList.toggle("tip-l", p.x < 140);
     });
     var svg = $("edges");
     var ns = "http://www.w3.org/2000/svg";
@@ -110,7 +156,8 @@
   var anim = null;
   function animateTo() {
     var start = {}, goal = {}, t0 = performance.now(), D = 750;
-    nodes.forEach(function (n) { start[n.id] = state.pos[n.id]; goal[n.id] = target(n); });
+    var T = targets();
+    nodes.forEach(function (n) { start[n.id] = state.pos[n.id] || T[n.id]; goal[n.id] = T[n.id]; });
     if (anim) cancelAnimationFrame(anim);
     function step(now) {
       var k = Math.min(1, (now - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -344,15 +391,19 @@
       stopPlay(); setT(Math.round((state.t + (ev.key === "ArrowRight" ? 0.02 : -0.02)) * 1000) / 1000); ev.preventDefault();
     }
   });
-  window.addEventListener("resize", draw);
+  window.addEventListener("resize", function () {
+    nodes.forEach(function (n) { var s = thumbSize(n); nodeEls[n.id].style.width = s.w + "px"; nodeEls[n.id].style.height = s.h + "px"; });
+    var T = targets(); nodes.forEach(function (n) { state.pos[n.id] = T[n.id]; }); draw();
+  });
 
   var p = G.projection || {};
   $("foot").textContent = "The map is a display projection (" + (show(p.algorithm) || "algorithm unknown") + ", seed " + (show(p.seed) || UNKNOWN) +
-    ") of each encoder's embeddings; links are computed in the encoder's own space, not on this map. Model similarity is not evidence of historical influence." +
+    ") of each encoder's embeddings, positions nudged apart for legibility; links are computed in the encoder's own space, not on this map. Model similarity is not evidence of historical influence." +
     (nodes.length ? " " + nodes.length + " works, " + edges.length + " links." : " The graph is empty.");
 
   buildMethods();
   buildNodes();
+  (function () { var T = targets(); nodes.forEach(function (n) { state.pos[n.id] = T[n.id]; }); })();
   if (state.method) setMethod(state.method); else { $("legend-method").textContent = "no method in file"; draw(); updateNotice(); }
   renderPanel();
   window.VIEWER = { state: state, setT: setT, select: select, openPlayer: openPlayer, setMethod: setMethod };

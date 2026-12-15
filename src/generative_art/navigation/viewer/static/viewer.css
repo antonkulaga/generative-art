@@ -61,7 +61,7 @@ main { display: grid; grid-template-columns: 1fr var(--panel-w); min-height: 0; 
 .node.near { outline: 1px solid var(--ink-2); z-index: 2; }
 #map.has-sel .node:not(.sel):not(.near) { opacity: .35; }
 .node .tip {
-  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); white-space: nowrap; pointer-events: none;
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); width: max-content; max-width: 240px; white-space: normal; text-align: center; pointer-events: none;
   font-size: 11.5px; color: var(--ink); background: rgba(22,22,21,.9); padding: 2px 7px; border-radius: 3px; opacity: 0;
   transition: opacity .15s;
 }
@@ -127,3 +127,6 @@ main { display: grid; grid-template-columns: 1fr var(--panel-w); min-height: 0; 
 #slider { width: 100%; accent-color: var(--ink); }
 
 #foot { border-top: 1px solid var(--line); padding: 9px 28px; font-size: 12px; color: var(--ink-3); }
+.node.tip-r .tip { left: auto; right: 0; transform: translate(0, 6px); text-align: right; }
+.node.tip-l .tip { left: 0; transform: translate(0, 6px); text-align: left; }
+.node:hover, .node.sel { z-index: 6; }

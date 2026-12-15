@@ -43,7 +43,7 @@ def make_image(path: Path, n: int, size: tuple[int, int], colour: tuple[int, int
     im.save(path)
 
 
-def make_fixture(out: Path, n_nodes: int = 8, with_generated: bool = True) -> Path:
+def make_fixture(out: Path, n_nodes: int = 8, with_generated: bool = True, clustered: bool = False) -> Path:
     """Write images under out/media and the graph to out/graph.json; return the graph path."""
     out = Path(out)
     media = out / "media"
@@ -57,7 +57,11 @@ def make_fixture(out: Path, n_nodes: int = 8, with_generated: bool = True) -> Pa
         for j, m in enumerate(METHODS):
             a = 2 * math.pi * i / n_nodes + j * 0.9
             r = 0.25 + 0.2 * ((i * (j + 3)) % 5) / 4
-            layouts[m] = [round(0.5 + r * math.cos(a), 4), round(0.5 + r * math.sin(a), 4)]
+            if clustered:  # three tight clusters per method, a worst case for overlapping thumbnails
+                c = [(0.2, 0.3), (0.75, 0.25), (0.5, 0.8)][(i + j) % 3]
+                layouts[m] = [round(c[0] + 0.03 * math.cos(a * 7), 4), round(c[1] + 0.03 * math.sin(a * 5), 4)]
+            else:
+                layouts[m] = [round(0.5 + r * math.cos(a), 4), round(0.5 + r * math.sin(a), 4)]
         nodes.append({
             "id": f"synthetic-{n:02d}",
             "title": f"Synthetic test image {n}",
