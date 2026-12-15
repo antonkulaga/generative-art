@@ -1,0 +1,19 @@
+# I-JEPA ViT-H/14 (ImageNet-1k pretraining), frozen. Global representation: the mean of the final
+# last_hidden_state over all patch tokens (I-JEPA has no CLS token and no pooler), L2-normalised.
+name = "ijepa"
+model_id = "facebook/ijepa_vith14_1k"
+revision = "f157467ea509bc356ff9f61fd3c0d840eec5e04e"
+
+[preprocessing]
+# Not the checkpoint's ViTImageProcessor, which resizes every image to a 224x224 square (distorting the aspect;
+# no centre crop) and normalises with mean/std 0.5. Instead the DINOv3-style resize: RGB; long side to max_side
+# (224, the pretraining resolution); short side to round(short*scale/14)*14 (at least 14), bicubic; rescale to
+# [0,1]; normalise with ImageNet mean/std, which is what the original I-JEPA training code used (the 0.5 in the
+# Hub processor config disagrees with it; we follow the training code). No crop, no padding. The position
+# embeddings (trained on a 16x16 grid) are bicubically interpolated to the non-square grid by the model
+# (interpolate_pos_encoding=True); this is a change from the pretraining condition.
+kind = "ijepa_long_side"
+max_side = 224
+patch = 14
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
