@@ -24,6 +24,10 @@ cmd = "sh kit:bin/py.sh kit:classes/lead/plan-watch.py"
 [seat.lead.watch.desk]
 cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py generative-art lead"
 
+# The issues duty (TRIAGE.md, D364): no correspondence or liaison seat here, so the lead reads the forge's issues.
+[seat.lead.watch.issues]
+cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
+
 # The trainer (docs/seats/TRAINER.md): the device queue; embeddings, transition clips, the world-model attempt.
 [seat.trainer]
 roles = "trainer"

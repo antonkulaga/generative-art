@@ -4,6 +4,8 @@ Newest first.
 
 ## Unreleased
 
+- The lead's seat now watches this repository's GitHub issues: no seat here holds the issues duty by its role, so the
+  lead acts for it. No issue had been filed as of 2026-12-23.
 - Several images as one scene (after the sprint, on the maintainer's word): MapAnything given three unrelated paintings,
   with three frames of one generated walk as the control. The control comes back as one place; the paintings are merged
   too, the campanile of San Marco standing behind Delft. WorldMirror 2.0 was not run: its licence excludes the EU.
