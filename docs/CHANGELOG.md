@@ -4,6 +4,9 @@ Newest first.
 
 ## Unreleased
 
+- The roadmap's last item, unrelated paintings given to a multi-view world model, is closed as done in 992ed11: its
+  scripts, run records and inspection notes were already committed, and its result is the entry below. The lead's
+  roadmap check of 2026-12-25 found it still marked as being built.
 - The lead's seat now watches this repository's GitHub issues: no seat here holds the issues duty by its role, so the
   lead acts for it. No issue had been filed as of 2026-12-23.
 - Several images as one scene (after the sprint, on the maintainer's word): MapAnything given three unrelated paintings,
