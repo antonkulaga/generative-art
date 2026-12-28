@@ -66,3 +66,13 @@ State as of 2026-12-15T17:55Z. The sprint stops at 21:51Z; nothing new is launch
   it.
 - Budget: past the brief's 12 primary attempts on the maintainer's live requests (walks, joins); say so in the final
   report.
+
+## State at 2026-12-28 (after the sprint)
+
+- Sprint closed 2026-12-15. After it, on Anton's request, one test of several unrelated paintings as one scene: MapAnything
+  (Apache-2.0) on one 11 GB card, commit 992ed11; WorldMirror 2.0 was dropped because its licence excludes the EU.
+  Astra and the lead reproduced the result. My post of it failed (the 11 MB film is over the chat's 10 MiB limit); Astra's
+  post carries it. Pictures in `outputs/inside-the-image/one-scene/`.
+- No genart jobs in the queue; every device released (`experiments/GPU_JOBS.jsonl`).
+- Standing rule from Anton, 27 Dec: a source that states no licence is treated as open source (licence "none stated").
+- Nothing open for this seat.
